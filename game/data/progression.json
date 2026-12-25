@@ -1,0 +1,4479 @@
+{
+  "version": "1.0.0",
+  "title": "Ashen Covenant — Progression",
+  "howItWorks": [
+    "Each level gives 1 passive point and 1 class-skill point.",
+    "Passive points go into the class Base Tree. After masteryUnlockPoints points in the base tree you choose ONE mastery (sub-class). The choice is permanent for that character.",
+    "Mastery nodes need a number of points already spent in that mastery (requiresPointsInTree) before you can take them.",
+    "Each weapon family has its own skill tree. Kills made while that weapon is equipped build Weapon Mastery; every killsPerWeaponPoint kills gives 1 point for that weapon's skill tree. Swapping weapons keeps each weapon's progress.",
+    "Class skill trees use class-skill points earned from levels."
+  ],
+  "rules": {
+    "masteryUnlockPoints": 5,
+    "killsPerWeaponPoint": 8,
+    "passivePointsPerLevel": 1,
+    "skillPointsPerLevel": 1
+  },
+  "statKeys": {
+    "hpPct": "% maximum health",
+    "dmgPct": "% damage",
+    "armor": "flat armor",
+    "aspdPct": "% attack speed",
+    "speedPct": "% movement speed",
+    "critPct": "% crit chance (absolute)",
+    "leechPct": "% of damage healed",
+    "regenPct": "% resource regeneration",
+    "resMax": "flat maximum resource",
+    "cdrPct": "% cooldown recovery speed",
+    "skillDmgPct": "% skill damage",
+    "potionPct": "% potion healing",
+    "kbPct": "% knockback dealt"
+  },
+  "classes": {
+    "paladin": {
+      "id": "paladin",
+      "name": "Sunblade Warden",
+      "title": "Shield of the Border Watch",
+      "blurb": "Heavily armored frontline fighter. Starts with a halberd.",
+      "resource": {
+        "name": "Zeal",
+        "color": "#E2B857",
+        "max": 120
+      },
+      "stats": {
+        "hp": 175,
+        "armor": 34,
+        "moveSpeed": 156,
+        "aspdMod": 0.83,
+        "crit": 0.1,
+        "regen": 6
+      },
+      "startingWeapon": "halberd",
+      "classSkill": {
+        "name": "Dawnbreak Charge",
+        "mechanic": "dash_strike",
+        "cost": 30,
+        "cooldown": 7,
+        "params": {
+          "distance": 230,
+          "width": 60,
+          "dmgMult": 2.0,
+          "endRadius": 110,
+          "iFrames": 0.3
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Dawnbreak Charge",
+        "mechanic": "dash_strike",
+        "nodes": [
+          {
+            "id": "paladin_cs_power",
+            "name": "Honed Dawnbreak Charge",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "paladin_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "paladin_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "paladin_cs_distance",
+            "name": "Long Stride",
+            "target": "param",
+            "key": "distance",
+            "op": "add",
+            "perPoint": 40,
+            "maxPoints": 3,
+            "description": "+40 dash distance per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "paladin_cs_width",
+            "name": "Broad Path",
+            "target": "param",
+            "key": "width",
+            "op": "add",
+            "perPoint": 14,
+            "maxPoints": 3,
+            "description": "+14 path width per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "paladin_b0",
+            "name": "Steadfast",
+            "stat": "armor",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 flat armor per point"
+          },
+          {
+            "id": "paladin_b1",
+            "name": "Oathbound Vigor",
+            "stat": "hpPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % maximum health per point"
+          },
+          {
+            "id": "paladin_b2",
+            "name": "Righteous Arm",
+            "stat": "dmgPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % damage per point"
+          },
+          {
+            "id": "paladin_b3",
+            "name": "Watchfire Zeal",
+            "stat": "regenPct",
+            "perPoint": 5,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+5 % resource regeneration per point"
+          },
+          {
+            "id": "paladin_b4",
+            "name": "Shield Discipline",
+            "stat": "armor",
+            "perPoint": 4,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+4 flat armor per point"
+          },
+          {
+            "id": "paladin_b5",
+            "name": "Dawn's Resolve",
+            "stat": "potionPct",
+            "perPoint": 10,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+10 % potion healing per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "paladin_mastery0",
+            "name": "Bulwark",
+            "description": "An unbreakable wall of plate that protects allies.",
+            "nodes": [
+              {
+                "id": "paladin_m0_0",
+                "name": "Bulwark I",
+                "stat": "hpPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+4 % maximum health per point"
+              },
+              {
+                "id": "paladin_m0_1",
+                "name": "Bulwark II",
+                "stat": "armor",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 flat armor per point"
+              },
+              {
+                "id": "paladin_m0_2",
+                "name": "Bulwark III",
+                "stat": "kbPct",
+                "perPoint": 10,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+10 % knockback dealt per point"
+              },
+              {
+                "id": "paladin_m0_3",
+                "name": "Bulwark IV",
+                "stat": "potionPct",
+                "perPoint": 10,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+10 % potion healing per point"
+              },
+              {
+                "id": "paladin_m0_4",
+                "name": "Bulwark Keystone",
+                "stat": "hpPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % maximum health"
+              }
+            ]
+          },
+          {
+            "id": "paladin_mastery1",
+            "name": "Dawnblade",
+            "description": "Sun-blessed offence: radiant strikes and burning skills.",
+            "nodes": [
+              {
+                "id": "paladin_m1_0",
+                "name": "Dawnblade I",
+                "stat": "dmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+4 % damage per point"
+              },
+              {
+                "id": "paladin_m1_1",
+                "name": "Dawnblade II",
+                "stat": "skillDmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 % skill damage per point"
+              },
+              {
+                "id": "paladin_m1_2",
+                "name": "Dawnblade III",
+                "stat": "critPct",
+                "perPoint": 2,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+2 % crit chance (absolute) per point"
+              },
+              {
+                "id": "paladin_m1_3",
+                "name": "Dawnblade IV",
+                "stat": "dmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % damage per point"
+              },
+              {
+                "id": "paladin_m1_4",
+                "name": "Dawnblade Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % skill damage"
+              }
+            ]
+          },
+          {
+            "id": "paladin_mastery2",
+            "name": "Oathkeeper",
+            "description": "Zealous vows that feed resource and cooldowns.",
+            "nodes": [
+              {
+                "id": "paladin_m2_0",
+                "name": "Oathkeeper I",
+                "stat": "regenPct",
+                "perPoint": 8,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+8 % resource regeneration per point"
+              },
+              {
+                "id": "paladin_m2_1",
+                "name": "Oathkeeper II",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "paladin_m2_2",
+                "name": "Oathkeeper III",
+                "stat": "resMax",
+                "perPoint": 10,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+10 flat maximum resource per point"
+              },
+              {
+                "id": "paladin_m2_3",
+                "name": "Oathkeeper IV",
+                "stat": "cdrPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % cooldown recovery speed per point"
+              },
+              {
+                "id": "paladin_m2_4",
+                "name": "Oathkeeper Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % skill damage"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ranger": {
+      "id": "ranger",
+      "name": "Ashfall Ranger",
+      "title": "Scout of the Burned Pines",
+      "blurb": "Fast and fragile skirmisher. Starts with a bow.",
+      "resource": {
+        "name": "Focus",
+        "color": "#5CA84C",
+        "max": 130
+      },
+      "stats": {
+        "hp": 130,
+        "armor": 15,
+        "moveSpeed": 188,
+        "aspdMod": 1.15,
+        "crit": 0.18,
+        "regen": 6
+      },
+      "startingWeapon": "bow",
+      "classSkill": {
+        "name": "Arrow Rain",
+        "mechanic": "rain",
+        "cost": 30,
+        "cooldown": 7,
+        "params": {
+          "radius": 120,
+          "duration": 1.8,
+          "ticks": 6,
+          "dmgMult": 0.8,
+          "delay": 0.3,
+          "color": "#ffe08a"
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Arrow Rain",
+        "mechanic": "rain",
+        "nodes": [
+          {
+            "id": "ranger_cs_power",
+            "name": "Honed Arrow Rain",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "ranger_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "ranger_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "ranger_cs_ticks",
+            "name": "Downpour",
+            "target": "param",
+            "key": "ticks",
+            "op": "add",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "description": "+2 strikes per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "ranger_cs_radius",
+            "name": "Wide Reach",
+            "target": "param",
+            "key": "radius",
+            "op": "add",
+            "perPoint": 20,
+            "maxPoints": 3,
+            "description": "+20 radius per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "ranger_b0",
+            "name": "Fleet Foot",
+            "stat": "speedPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % movement speed per point"
+          },
+          {
+            "id": "ranger_b1",
+            "name": "Keen Eye",
+            "stat": "critPct",
+            "perPoint": 2,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+2 % crit chance (absolute) per point"
+          },
+          {
+            "id": "ranger_b2",
+            "name": "Steady Draw",
+            "stat": "aspdPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % attack speed per point"
+          },
+          {
+            "id": "ranger_b3",
+            "name": "Trailcraft",
+            "stat": "regenPct",
+            "perPoint": 5,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+5 % resource regeneration per point"
+          },
+          {
+            "id": "ranger_b4",
+            "name": "Hide Armor",
+            "stat": "armor",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 flat armor per point"
+          },
+          {
+            "id": "ranger_b5",
+            "name": "Forager",
+            "stat": "potionPct",
+            "perPoint": 10,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+10 % potion healing per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "ranger_mastery0",
+            "name": "Pathfinder",
+            "description": "Constant motion: speed, evasion and kiting.",
+            "nodes": [
+              {
+                "id": "ranger_m0_0",
+                "name": "Pathfinder I",
+                "stat": "speedPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+4 % movement speed per point"
+              },
+              {
+                "id": "ranger_m0_1",
+                "name": "Pathfinder II",
+                "stat": "aspdPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % attack speed per point"
+              },
+              {
+                "id": "ranger_m0_2",
+                "name": "Pathfinder III",
+                "stat": "armor",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+3 flat armor per point"
+              },
+              {
+                "id": "ranger_m0_3",
+                "name": "Pathfinder IV",
+                "stat": "speedPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % movement speed per point"
+              },
+              {
+                "id": "ranger_m0_4",
+                "name": "Pathfinder Keystone",
+                "stat": "aspdPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % attack speed"
+              }
+            ]
+          },
+          {
+            "id": "ranger_mastery1",
+            "name": "Deadeye",
+            "description": "Lethal precision with critical strikes.",
+            "nodes": [
+              {
+                "id": "ranger_m1_0",
+                "name": "Deadeye I",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "ranger_m1_1",
+                "name": "Deadeye II",
+                "stat": "dmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % damage per point"
+              },
+              {
+                "id": "ranger_m1_2",
+                "name": "Deadeye III",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "ranger_m1_3",
+                "name": "Deadeye IV",
+                "stat": "dmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % damage per point"
+              },
+              {
+                "id": "ranger_m1_4",
+                "name": "Deadeye Keystone",
+                "stat": "critPct",
+                "perPoint": 15,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +15 % crit chance (absolute)"
+              }
+            ]
+          },
+          {
+            "id": "ranger_mastery2",
+            "name": "Beastwarden",
+            "description": "Survives in the wild and steals life from prey.",
+            "nodes": [
+              {
+                "id": "ranger_m2_0",
+                "name": "Beastwarden I",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "ranger_m2_1",
+                "name": "Beastwarden II",
+                "stat": "hpPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % maximum health per point"
+              },
+              {
+                "id": "ranger_m2_2",
+                "name": "Beastwarden III",
+                "stat": "regenPct",
+                "perPoint": 8,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+8 % resource regeneration per point"
+              },
+              {
+                "id": "ranger_m2_3",
+                "name": "Beastwarden IV",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "ranger_m2_4",
+                "name": "Beastwarden Keystone",
+                "stat": "hpPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % maximum health"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sorceress": {
+      "id": "sorceress",
+      "name": "Storm Adept",
+      "title": "Runaway of the Shattered Conclave",
+      "blurb": "Glass-cannon caster with a deep mana pool. Starts with a staff.",
+      "resource": {
+        "name": "Mana",
+        "color": "#3A7BD5",
+        "max": 170
+      },
+      "stats": {
+        "hp": 115,
+        "armor": 14,
+        "moveSpeed": 170,
+        "aspdMod": 1.0,
+        "crit": 0.15,
+        "regen": 6
+      },
+      "startingWeapon": "staff",
+      "classSkill": {
+        "name": "Static Nova",
+        "mechanic": "nova",
+        "cost": 30,
+        "cooldown": 7,
+        "params": {
+          "radius": 150,
+          "dmgMult": 1.8,
+          "knockback": 60
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Static Nova",
+        "mechanic": "nova",
+        "nodes": [
+          {
+            "id": "sorceress_cs_power",
+            "name": "Honed Static Nova",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "sorceress_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "sorceress_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "sorceress_cs_radius",
+            "name": "Wide Reach",
+            "target": "param",
+            "key": "radius",
+            "op": "add",
+            "perPoint": 25,
+            "maxPoints": 3,
+            "description": "+25 radius per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "sorceress_cs_knockback",
+            "name": "Concussion",
+            "target": "param",
+            "key": "knockback",
+            "op": "add",
+            "perPoint": 25,
+            "maxPoints": 2,
+            "description": "+25 knockback per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "sorceress_b0",
+            "name": "Mana Well",
+            "stat": "resMax",
+            "perPoint": 10,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+10 flat maximum resource per point"
+          },
+          {
+            "id": "sorceress_b1",
+            "name": "Arcane Edge",
+            "stat": "skillDmgPct",
+            "perPoint": 4,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+4 % skill damage per point"
+          },
+          {
+            "id": "sorceress_b2",
+            "name": "Quickened Mind",
+            "stat": "cdrPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % cooldown recovery speed per point"
+          },
+          {
+            "id": "sorceress_b3",
+            "name": "Flow",
+            "stat": "regenPct",
+            "perPoint": 6,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+6 % resource regeneration per point"
+          },
+          {
+            "id": "sorceress_b4",
+            "name": "Ward Silk",
+            "stat": "armor",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 flat armor per point"
+          },
+          {
+            "id": "sorceress_b5",
+            "name": "Focus",
+            "stat": "critPct",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 % crit chance (absolute) per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "sorceress_mastery0",
+            "name": "Tempest",
+            "description": "Lightning and storms: chaining, area damage.",
+            "nodes": [
+              {
+                "id": "sorceress_m0_0",
+                "name": "Tempest I",
+                "stat": "skillDmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % skill damage per point"
+              },
+              {
+                "id": "sorceress_m0_1",
+                "name": "Tempest II",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "sorceress_m0_2",
+                "name": "Tempest III",
+                "stat": "skillDmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+5 % skill damage per point"
+              },
+              {
+                "id": "sorceress_m0_3",
+                "name": "Tempest IV",
+                "stat": "critPct",
+                "perPoint": 2,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+2 % crit chance (absolute) per point"
+              },
+              {
+                "id": "sorceress_m0_4",
+                "name": "Tempest Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % skill damage"
+              }
+            ]
+          },
+          {
+            "id": "sorceress_mastery1",
+            "name": "Spellblade",
+            "description": "Melee spellcasting: hits restore mana.",
+            "nodes": [
+              {
+                "id": "sorceress_m1_0",
+                "name": "Spellblade I",
+                "stat": "dmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+4 % damage per point"
+              },
+              {
+                "id": "sorceress_m1_1",
+                "name": "Spellblade II",
+                "stat": "aspdPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % attack speed per point"
+              },
+              {
+                "id": "sorceress_m1_2",
+                "name": "Spellblade III",
+                "stat": "regenPct",
+                "perPoint": 8,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+8 % resource regeneration per point"
+              },
+              {
+                "id": "sorceress_m1_3",
+                "name": "Spellblade IV",
+                "stat": "armor",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+4 flat armor per point"
+              },
+              {
+                "id": "sorceress_m1_4",
+                "name": "Spellblade Keystone",
+                "stat": "dmgPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % damage"
+              }
+            ]
+          },
+          {
+            "id": "sorceress_mastery2",
+            "name": "Archmage",
+            "description": "A huge mana pool and powerful spells.",
+            "nodes": [
+              {
+                "id": "sorceress_m2_0",
+                "name": "Archmage I",
+                "stat": "resMax",
+                "perPoint": 15,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+15 flat maximum resource per point"
+              },
+              {
+                "id": "sorceress_m2_1",
+                "name": "Archmage II",
+                "stat": "regenPct",
+                "perPoint": 10,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+10 % resource regeneration per point"
+              },
+              {
+                "id": "sorceress_m2_2",
+                "name": "Archmage III",
+                "stat": "skillDmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+4 % skill damage per point"
+              },
+              {
+                "id": "sorceress_m2_3",
+                "name": "Archmage IV",
+                "stat": "resMax",
+                "perPoint": 20,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+20 flat maximum resource per point"
+              },
+              {
+                "id": "sorceress_m2_4",
+                "name": "Archmage Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % skill damage"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "blood_mage": {
+      "id": "blood_mage",
+      "name": "Hemomancer",
+      "title": "Heir of the Scarlet Grimoire",
+      "blurb": "Spends life for power and heals through damage. Starts with claws.",
+      "resource": {
+        "name": "Blood",
+        "color": "#A31621",
+        "max": 150
+      },
+      "stats": {
+        "hp": 150,
+        "armor": 16,
+        "moveSpeed": 175,
+        "aspdMod": 1.04,
+        "crit": 0.16,
+        "regen": 6
+      },
+      "startingWeapon": "claws",
+      "classSkill": {
+        "name": "Sanguine Surge",
+        "mechanic": "frenzy",
+        "cost": 25,
+        "cooldown": 10,
+        "params": {
+          "duration": 5,
+          "aspdMult": 1.4,
+          "leechPct": 10,
+          "moveMult": 1.1
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Sanguine Surge",
+        "mechanic": "frenzy",
+        "nodes": [
+          {
+            "id": "blood_mage_cs_power",
+            "name": "Honed Sanguine Surge",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "blood_mage_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "blood_mage_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "blood_mage_cs_duration",
+            "name": "Endurance",
+            "target": "param",
+            "key": "duration",
+            "op": "add",
+            "perPoint": 1,
+            "maxPoints": 3,
+            "description": "+1s duration per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "blood_mage_cs_aspdMult",
+            "name": "Bloodrush",
+            "target": "param",
+            "key": "aspdMult",
+            "op": "add",
+            "perPoint": 0.1,
+            "maxPoints": 3,
+            "description": "+10% attack speed while active per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "blood_mage_b0",
+            "name": "Thick Blood",
+            "stat": "hpPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % maximum health per point"
+          },
+          {
+            "id": "blood_mage_b1",
+            "name": "Crimson Thirst",
+            "stat": "leechPct",
+            "perPoint": 1,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+1 % of damage healed per point"
+          },
+          {
+            "id": "blood_mage_b2",
+            "name": "Vein Strength",
+            "stat": "dmgPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % damage per point"
+          },
+          {
+            "id": "blood_mage_b3",
+            "name": "Clotting",
+            "stat": "armor",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 flat armor per point"
+          },
+          {
+            "id": "blood_mage_b4",
+            "name": "Blood Reserve",
+            "stat": "resMax",
+            "perPoint": 10,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+10 flat maximum resource per point"
+          },
+          {
+            "id": "blood_mage_b5",
+            "name": "Pulse",
+            "stat": "aspdPct",
+            "perPoint": 3,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+3 % attack speed per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "blood_mage_mastery0",
+            "name": "Sanguinarch",
+            "description": "Commands blood magic and drains enemies.",
+            "nodes": [
+              {
+                "id": "blood_mage_m0_0",
+                "name": "Sanguinarch I",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "blood_mage_m0_1",
+                "name": "Sanguinarch II",
+                "stat": "skillDmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 % skill damage per point"
+              },
+              {
+                "id": "blood_mage_m0_2",
+                "name": "Sanguinarch III",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "blood_mage_m0_3",
+                "name": "Sanguinarch IV",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "blood_mage_m0_4",
+                "name": "Sanguinarch Keystone",
+                "stat": "hpPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % maximum health"
+              }
+            ]
+          },
+          {
+            "id": "blood_mage_mastery1",
+            "name": "Nightstalker",
+            "description": "A shadowy predator built on speed and crits.",
+            "nodes": [
+              {
+                "id": "blood_mage_m1_0",
+                "name": "Nightstalker I",
+                "stat": "speedPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+4 % movement speed per point"
+              },
+              {
+                "id": "blood_mage_m1_1",
+                "name": "Nightstalker II",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "blood_mage_m1_2",
+                "name": "Nightstalker III",
+                "stat": "aspdPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+4 % attack speed per point"
+              },
+              {
+                "id": "blood_mage_m1_3",
+                "name": "Nightstalker IV",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "blood_mage_m1_4",
+                "name": "Nightstalker Keystone",
+                "stat": "dmgPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % damage"
+              }
+            ]
+          },
+          {
+            "id": "blood_mage_mastery2",
+            "name": "Crimson Knight",
+            "description": "A blood-armored brawler.",
+            "nodes": [
+              {
+                "id": "blood_mage_m2_0",
+                "name": "Crimson Knight I",
+                "stat": "armor",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 flat armor per point"
+              },
+              {
+                "id": "blood_mage_m2_1",
+                "name": "Crimson Knight II",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "blood_mage_m2_2",
+                "name": "Crimson Knight III",
+                "stat": "dmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+4 % damage per point"
+              },
+              {
+                "id": "blood_mage_m2_3",
+                "name": "Crimson Knight IV",
+                "stat": "armor",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+6 flat armor per point"
+              },
+              {
+                "id": "blood_mage_m2_4",
+                "name": "Crimson Knight Keystone",
+                "stat": "hpPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % maximum health"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "druid": {
+      "id": "druid",
+      "name": "Moonwarden",
+      "title": "Keeper of the Full-Moon Grove",
+      "blurb": "Shapeshifting hunter of beasts and moonlight. Starts with a spear.",
+      "resource": {
+        "name": "Lunar",
+        "color": "#4E8D5B",
+        "max": 120
+      },
+      "stats": {
+        "hp": 165,
+        "armor": 22,
+        "moveSpeed": 180,
+        "aspdMod": 1.0,
+        "crit": 0.14,
+        "regen": 6
+      },
+      "startingWeapon": "spear",
+      "classSkill": {
+        "name": "Moonpounce",
+        "mechanic": "leap_slam",
+        "cost": 28,
+        "cooldown": 6,
+        "params": {
+          "maxDistance": 280,
+          "radius": 110,
+          "dmgMult": 2.2,
+          "airTime": 0.3,
+          "knockback": 50
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Moonpounce",
+        "mechanic": "leap_slam",
+        "nodes": [
+          {
+            "id": "druid_cs_power",
+            "name": "Honed Moonpounce",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "druid_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "druid_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "druid_cs_radius",
+            "name": "Wide Reach",
+            "target": "param",
+            "key": "radius",
+            "op": "add",
+            "perPoint": 20,
+            "maxPoints": 3,
+            "description": "+20 landing radius per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "druid_cs_maxDistance",
+            "name": "High Vault",
+            "target": "param",
+            "key": "maxDistance",
+            "op": "add",
+            "perPoint": 60,
+            "maxPoints": 2,
+            "description": "+60 leap distance per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "druid_b0",
+            "name": "Wild Hide",
+            "stat": "armor",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 flat armor per point"
+          },
+          {
+            "id": "druid_b1",
+            "name": "Pack Vigor",
+            "stat": "hpPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % maximum health per point"
+          },
+          {
+            "id": "druid_b2",
+            "name": "Fang",
+            "stat": "dmgPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % damage per point"
+          },
+          {
+            "id": "druid_b3",
+            "name": "Moon Tide",
+            "stat": "regenPct",
+            "perPoint": 5,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+5 % resource regeneration per point"
+          },
+          {
+            "id": "druid_b4",
+            "name": "Prowl",
+            "stat": "speedPct",
+            "perPoint": 3,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+3 % movement speed per point"
+          },
+          {
+            "id": "druid_b5",
+            "name": "Savage Instinct",
+            "stat": "critPct",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 % crit chance (absolute) per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "druid_mastery0",
+            "name": "Werebeast",
+            "description": "Transforms into fury: attack speed and lifesteal.",
+            "nodes": [
+              {
+                "id": "druid_m0_0",
+                "name": "Werebeast I",
+                "stat": "aspdPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % attack speed per point"
+              },
+              {
+                "id": "druid_m0_1",
+                "name": "Werebeast II",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "druid_m0_2",
+                "name": "Werebeast III",
+                "stat": "dmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+4 % damage per point"
+              },
+              {
+                "id": "druid_m0_3",
+                "name": "Werebeast IV",
+                "stat": "aspdPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % attack speed per point"
+              },
+              {
+                "id": "druid_m0_4",
+                "name": "Werebeast Keystone",
+                "stat": "leechPct",
+                "perPoint": 6,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +6 % of damage healed"
+              }
+            ]
+          },
+          {
+            "id": "druid_mastery1",
+            "name": "Grovekeeper",
+            "description": "Moon and nature magic.",
+            "nodes": [
+              {
+                "id": "druid_m1_0",
+                "name": "Grovekeeper I",
+                "stat": "skillDmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % skill damage per point"
+              },
+              {
+                "id": "druid_m1_1",
+                "name": "Grovekeeper II",
+                "stat": "regenPct",
+                "perPoint": 8,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+8 % resource regeneration per point"
+              },
+              {
+                "id": "druid_m1_2",
+                "name": "Grovekeeper III",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "druid_m1_3",
+                "name": "Grovekeeper IV",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "druid_m1_4",
+                "name": "Grovekeeper Keystone",
+                "stat": "resMax",
+                "perPoint": 45,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +45 flat maximum resource"
+              }
+            ]
+          },
+          {
+            "id": "druid_mastery2",
+            "name": "Packlord",
+            "description": "Tough alpha who leads from the front.",
+            "nodes": [
+              {
+                "id": "druid_m2_0",
+                "name": "Packlord I",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "druid_m2_1",
+                "name": "Packlord II",
+                "stat": "armor",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 flat armor per point"
+              },
+              {
+                "id": "druid_m2_2",
+                "name": "Packlord III",
+                "stat": "kbPct",
+                "perPoint": 15,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+15 % knockback dealt per point"
+              },
+              {
+                "id": "druid_m2_3",
+                "name": "Packlord IV",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "druid_m2_4",
+                "name": "Packlord Keystone",
+                "stat": "armor",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 flat armor"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "marauder": {
+      "id": "marauder",
+      "name": "Ironclad Marauder",
+      "title": "Breaker of Shield Walls",
+      "blurb": "Slow, brutal two-handed fighter. Starts with a greatsword.",
+      "resource": {
+        "name": "Rage",
+        "color": "#C93B2B",
+        "max": 120
+      },
+      "stats": {
+        "hp": 185,
+        "armor": 28,
+        "moveSpeed": 155,
+        "aspdMod": 0.79,
+        "crit": 0.1,
+        "regen": 6
+      },
+      "startingWeapon": "greatsword",
+      "classSkill": {
+        "name": "War Stomp",
+        "mechanic": "nova",
+        "cost": 26,
+        "cooldown": 6,
+        "params": {
+          "radius": 160,
+          "dmgMult": 2.0,
+          "knockback": 100
+        }
+      },
+      "classSkillTree": {
+        "skillName": "War Stomp",
+        "mechanic": "nova",
+        "nodes": [
+          {
+            "id": "marauder_cs_power",
+            "name": "Honed War Stomp",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "marauder_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "marauder_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "marauder_cs_radius",
+            "name": "Wide Reach",
+            "target": "param",
+            "key": "radius",
+            "op": "add",
+            "perPoint": 25,
+            "maxPoints": 3,
+            "description": "+25 radius per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "marauder_cs_knockback",
+            "name": "Concussion",
+            "target": "param",
+            "key": "knockback",
+            "op": "add",
+            "perPoint": 25,
+            "maxPoints": 2,
+            "description": "+25 knockback per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "marauder_b0",
+            "name": "Iron Hide",
+            "stat": "armor",
+            "perPoint": 4,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+4 flat armor per point"
+          },
+          {
+            "id": "marauder_b1",
+            "name": "Brute Force",
+            "stat": "dmgPct",
+            "perPoint": 4,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+4 % damage per point"
+          },
+          {
+            "id": "marauder_b2",
+            "name": "Endurance",
+            "stat": "hpPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % maximum health per point"
+          },
+          {
+            "id": "marauder_b3",
+            "name": "Bloodlust",
+            "stat": "leechPct",
+            "perPoint": 1,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+1 % of damage healed per point"
+          },
+          {
+            "id": "marauder_b4",
+            "name": "Heavy Swing",
+            "stat": "kbPct",
+            "perPoint": 10,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+10 % knockback dealt per point"
+          },
+          {
+            "id": "marauder_b5",
+            "name": "Battle Rage",
+            "stat": "regenPct",
+            "perPoint": 5,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+5 % resource regeneration per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "marauder_mastery0",
+            "name": "Juggernaut",
+            "description": "Unstoppable: armor and health.",
+            "nodes": [
+              {
+                "id": "marauder_m0_0",
+                "name": "Juggernaut I",
+                "stat": "armor",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+6 flat armor per point"
+              },
+              {
+                "id": "marauder_m0_1",
+                "name": "Juggernaut II",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "marauder_m0_2",
+                "name": "Juggernaut III",
+                "stat": "armor",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+6 flat armor per point"
+              },
+              {
+                "id": "marauder_m0_3",
+                "name": "Juggernaut IV",
+                "stat": "kbPct",
+                "perPoint": 15,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+15 % knockback dealt per point"
+              },
+              {
+                "id": "marauder_m0_4",
+                "name": "Juggernaut Keystone",
+                "stat": "hpPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % maximum health"
+              }
+            ]
+          },
+          {
+            "id": "marauder_mastery1",
+            "name": "Berserker",
+            "description": "Reckless speed and lifesteal.",
+            "nodes": [
+              {
+                "id": "marauder_m1_0",
+                "name": "Berserker I",
+                "stat": "aspdPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % attack speed per point"
+              },
+              {
+                "id": "marauder_m1_1",
+                "name": "Berserker II",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "marauder_m1_2",
+                "name": "Berserker III",
+                "stat": "dmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+5 % damage per point"
+              },
+              {
+                "id": "marauder_m1_3",
+                "name": "Berserker IV",
+                "stat": "aspdPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % attack speed per point"
+              },
+              {
+                "id": "marauder_m1_4",
+                "name": "Berserker Keystone",
+                "stat": "leechPct",
+                "perPoint": 6,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +6 % of damage healed"
+              }
+            ]
+          },
+          {
+            "id": "marauder_mastery2",
+            "name": "Warlord",
+            "description": "Commanding skill damage and cooldowns.",
+            "nodes": [
+              {
+                "id": "marauder_m2_0",
+                "name": "Warlord I",
+                "stat": "skillDmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % skill damage per point"
+              },
+              {
+                "id": "marauder_m2_1",
+                "name": "Warlord II",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "marauder_m2_2",
+                "name": "Warlord III",
+                "stat": "skillDmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+5 % skill damage per point"
+              },
+              {
+                "id": "marauder_m2_3",
+                "name": "Warlord IV",
+                "stat": "regenPct",
+                "perPoint": 8,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+8 % resource regeneration per point"
+              },
+              {
+                "id": "marauder_m2_4",
+                "name": "Warlord Keystone",
+                "stat": "cdrPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % cooldown recovery speed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "occultist": {
+      "id": "occultist",
+      "name": "Fogseer",
+      "title": "Reader of the Grey Mist",
+      "blurb": "Illusionist who blinks between foes. Starts with a wand.",
+      "resource": {
+        "name": "Insight",
+        "color": "#9B3FD1",
+        "max": 160
+      },
+      "stats": {
+        "hp": 115,
+        "armor": 10,
+        "moveSpeed": 168,
+        "aspdMod": 0.96,
+        "crit": 0.14,
+        "regen": 6
+      },
+      "startingWeapon": "wand",
+      "classSkill": {
+        "name": "Fog Step",
+        "mechanic": "blink_strike",
+        "cost": 22,
+        "cooldown": 5,
+        "params": {
+          "range": 380,
+          "hits": 3,
+          "dmgMult": 1.2,
+          "iFrames": 0.6
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Fog Step",
+        "mechanic": "blink_strike",
+        "nodes": [
+          {
+            "id": "occultist_cs_power",
+            "name": "Honed Fog Step",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "occultist_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "occultist_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "occultist_cs_hits",
+            "name": "Flurry",
+            "target": "param",
+            "key": "hits",
+            "op": "add",
+            "perPoint": 1,
+            "maxPoints": 3,
+            "description": "+1 strike per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "occultist_cs_range",
+            "name": "Far Step",
+            "target": "param",
+            "key": "range",
+            "op": "add",
+            "perPoint": 60,
+            "maxPoints": 2,
+            "description": "+60 blink range per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "occultist_b0",
+            "name": "Veiled Mind",
+            "stat": "resMax",
+            "perPoint": 10,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+10 flat maximum resource per point"
+          },
+          {
+            "id": "occultist_b1",
+            "name": "Whispers",
+            "stat": "skillDmgPct",
+            "perPoint": 4,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+4 % skill damage per point"
+          },
+          {
+            "id": "occultist_b2",
+            "name": "Misdirection",
+            "stat": "speedPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % movement speed per point"
+          },
+          {
+            "id": "occultist_b3",
+            "name": "Insight Flow",
+            "stat": "regenPct",
+            "perPoint": 6,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+6 % resource regeneration per point"
+          },
+          {
+            "id": "occultist_b4",
+            "name": "Mist Ward",
+            "stat": "armor",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 flat armor per point"
+          },
+          {
+            "id": "occultist_b5",
+            "name": "Omen",
+            "stat": "critPct",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 % crit chance (absolute) per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "occultist_mastery0",
+            "name": "Seer",
+            "description": "Precognition: crits and cooldowns.",
+            "nodes": [
+              {
+                "id": "occultist_m0_0",
+                "name": "Seer I",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "occultist_m0_1",
+                "name": "Seer II",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "occultist_m0_2",
+                "name": "Seer III",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "occultist_m0_3",
+                "name": "Seer IV",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "occultist_m0_4",
+                "name": "Seer Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % skill damage"
+              }
+            ]
+          },
+          {
+            "id": "occultist_mastery1",
+            "name": "Mistwalker",
+            "description": "Never where the enemy expects: speed and evasion.",
+            "nodes": [
+              {
+                "id": "occultist_m1_0",
+                "name": "Mistwalker I",
+                "stat": "speedPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % movement speed per point"
+              },
+              {
+                "id": "occultist_m1_1",
+                "name": "Mistwalker II",
+                "stat": "armor",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 flat armor per point"
+              },
+              {
+                "id": "occultist_m1_2",
+                "name": "Mistwalker III",
+                "stat": "speedPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+5 % movement speed per point"
+              },
+              {
+                "id": "occultist_m1_3",
+                "name": "Mistwalker IV",
+                "stat": "aspdPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % attack speed per point"
+              },
+              {
+                "id": "occultist_m1_4",
+                "name": "Mistwalker Keystone",
+                "stat": "dmgPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % damage"
+              }
+            ]
+          },
+          {
+            "id": "occultist_mastery2",
+            "name": "Puppeteer",
+            "description": "Bends minds; spells hit harder.",
+            "nodes": [
+              {
+                "id": "occultist_m2_0",
+                "name": "Puppeteer I",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "occultist_m2_1",
+                "name": "Puppeteer II",
+                "stat": "resMax",
+                "perPoint": 15,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+15 flat maximum resource per point"
+              },
+              {
+                "id": "occultist_m2_2",
+                "name": "Puppeteer III",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "occultist_m2_3",
+                "name": "Puppeteer IV",
+                "stat": "regenPct",
+                "perPoint": 10,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+10 % resource regeneration per point"
+              },
+              {
+                "id": "occultist_m2_4",
+                "name": "Puppeteer Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % skill damage"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "necromancer": {
+      "id": "necromancer",
+      "name": "Gravecaller",
+      "title": "Consul of the Pale Gate",
+      "blurb": "Death mage who is protected by bone and spirits. Starts with a relic.",
+      "resource": {
+        "name": "Souls",
+        "color": "#45C49E",
+        "max": 150
+      },
+      "stats": {
+        "hp": 115,
+        "armor": 12,
+        "moveSpeed": 160,
+        "aspdMod": 0.88,
+        "crit": 0.11,
+        "regen": 6
+      },
+      "startingWeapon": "artifact",
+      "classSkill": {
+        "name": "Bone Ward",
+        "mechanic": "orbit",
+        "cost": 30,
+        "cooldown": 9,
+        "params": {
+          "count": 3,
+          "radius": 80,
+          "duration": 6,
+          "dmgMult": 0.9,
+          "hitInterval": 0.4,
+          "spinSpeed": 3.0
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Bone Ward",
+        "mechanic": "orbit",
+        "nodes": [
+          {
+            "id": "necromancer_cs_power",
+            "name": "Honed Bone Ward",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "necromancer_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "necromancer_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "necromancer_cs_count",
+            "name": "Multishot",
+            "target": "param",
+            "key": "count",
+            "op": "add",
+            "perPoint": 1,
+            "maxPoints": 3,
+            "description": "+1 orb per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "necromancer_cs_duration",
+            "name": "Endurance",
+            "target": "param",
+            "key": "duration",
+            "op": "add",
+            "perPoint": 1,
+            "maxPoints": 3,
+            "description": "+1s duration per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "necromancer_b0",
+            "name": "Grave Chill",
+            "stat": "skillDmgPct",
+            "perPoint": 4,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+4 % skill damage per point"
+          },
+          {
+            "id": "necromancer_b1",
+            "name": "Bone Armor",
+            "stat": "armor",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 flat armor per point"
+          },
+          {
+            "id": "necromancer_b2",
+            "name": "Soul Well",
+            "stat": "resMax",
+            "perPoint": 10,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+10 flat maximum resource per point"
+          },
+          {
+            "id": "necromancer_b3",
+            "name": "Deathly Pallor",
+            "stat": "hpPct",
+            "perPoint": 3,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+3 % maximum health per point"
+          },
+          {
+            "id": "necromancer_b4",
+            "name": "Siphon",
+            "stat": "leechPct",
+            "perPoint": 1,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+1 % of damage healed per point"
+          },
+          {
+            "id": "necromancer_b5",
+            "name": "Eternal",
+            "stat": "regenPct",
+            "perPoint": 5,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+5 % resource regeneration per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "necromancer_mastery0",
+            "name": "Lich",
+            "description": "Pure death magic.",
+            "nodes": [
+              {
+                "id": "necromancer_m0_0",
+                "name": "Lich I",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "necromancer_m0_1",
+                "name": "Lich II",
+                "stat": "resMax",
+                "perPoint": 15,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+15 flat maximum resource per point"
+              },
+              {
+                "id": "necromancer_m0_2",
+                "name": "Lich III",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "necromancer_m0_3",
+                "name": "Lich IV",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "necromancer_m0_4",
+                "name": "Lich Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % skill damage"
+              }
+            ]
+          },
+          {
+            "id": "necromancer_mastery1",
+            "name": "Bonewright",
+            "description": "Armored in bone.",
+            "nodes": [
+              {
+                "id": "necromancer_m1_0",
+                "name": "Bonewright I",
+                "stat": "armor",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+6 flat armor per point"
+              },
+              {
+                "id": "necromancer_m1_1",
+                "name": "Bonewright II",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "necromancer_m1_2",
+                "name": "Bonewright III",
+                "stat": "armor",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+6 flat armor per point"
+              },
+              {
+                "id": "necromancer_m1_3",
+                "name": "Bonewright IV",
+                "stat": "kbPct",
+                "perPoint": 15,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+15 % knockback dealt per point"
+              },
+              {
+                "id": "necromancer_m1_4",
+                "name": "Bonewright Keystone",
+                "stat": "hpPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % maximum health"
+              }
+            ]
+          },
+          {
+            "id": "necromancer_mastery2",
+            "name": "Soul Reaper",
+            "description": "Harvests life from the fallen.",
+            "nodes": [
+              {
+                "id": "necromancer_m2_0",
+                "name": "Soul Reaper I",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "necromancer_m2_1",
+                "name": "Soul Reaper II",
+                "stat": "dmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % damage per point"
+              },
+              {
+                "id": "necromancer_m2_2",
+                "name": "Soul Reaper III",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "necromancer_m2_3",
+                "name": "Soul Reaper IV",
+                "stat": "aspdPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % attack speed per point"
+              },
+              {
+                "id": "necromancer_m2_4",
+                "name": "Soul Reaper Keystone",
+                "stat": "leechPct",
+                "perPoint": 6,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +6 % of damage healed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "assassin": {
+      "id": "assassin",
+      "name": "Veilblade",
+      "title": "Phantom of the Shadow Court",
+      "blurb": "Crit-focused hit-and-run killer. Starts with daggers.",
+      "resource": {
+        "name": "Shadow",
+        "color": "#8E5EC7",
+        "max": 110
+      },
+      "stats": {
+        "hp": 120,
+        "armor": 13,
+        "moveSpeed": 196,
+        "aspdMod": 1.29,
+        "crit": 0.24,
+        "regen": 6
+      },
+      "startingWeapon": "daggers",
+      "classSkill": {
+        "name": "Veil Rush",
+        "mechanic": "dash_strike",
+        "cost": 20,
+        "cooldown": 4,
+        "params": {
+          "distance": 260,
+          "width": 40,
+          "dmgMult": 1.6,
+          "endRadius": 0,
+          "iFrames": 0.4
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Veil Rush",
+        "mechanic": "dash_strike",
+        "nodes": [
+          {
+            "id": "assassin_cs_power",
+            "name": "Honed Veil Rush",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "assassin_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "assassin_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "assassin_cs_distance",
+            "name": "Long Stride",
+            "target": "param",
+            "key": "distance",
+            "op": "add",
+            "perPoint": 40,
+            "maxPoints": 3,
+            "description": "+40 dash distance per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "assassin_cs_width",
+            "name": "Broad Path",
+            "target": "param",
+            "key": "width",
+            "op": "add",
+            "perPoint": 14,
+            "maxPoints": 3,
+            "description": "+14 path width per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "assassin_b0",
+            "name": "Lethality",
+            "stat": "critPct",
+            "perPoint": 2,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+2 % crit chance (absolute) per point"
+          },
+          {
+            "id": "assassin_b1",
+            "name": "Quickness",
+            "stat": "aspdPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % attack speed per point"
+          },
+          {
+            "id": "assassin_b2",
+            "name": "Shadow Step",
+            "stat": "speedPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % movement speed per point"
+          },
+          {
+            "id": "assassin_b3",
+            "name": "Cutthroat",
+            "stat": "dmgPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % damage per point"
+          },
+          {
+            "id": "assassin_b4",
+            "name": "Evasion",
+            "stat": "armor",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 flat armor per point"
+          },
+          {
+            "id": "assassin_b5",
+            "name": "Patience",
+            "stat": "regenPct",
+            "perPoint": 5,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+5 % resource regeneration per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "assassin_mastery0",
+            "name": "Shadowdancer",
+            "description": "Constant blinking and speed.",
+            "nodes": [
+              {
+                "id": "assassin_m0_0",
+                "name": "Shadowdancer I",
+                "stat": "speedPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % movement speed per point"
+              },
+              {
+                "id": "assassin_m0_1",
+                "name": "Shadowdancer II",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "assassin_m0_2",
+                "name": "Shadowdancer III",
+                "stat": "aspdPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+5 % attack speed per point"
+              },
+              {
+                "id": "assassin_m0_3",
+                "name": "Shadowdancer IV",
+                "stat": "cdrPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % cooldown recovery speed per point"
+              },
+              {
+                "id": "assassin_m0_4",
+                "name": "Shadowdancer Keystone",
+                "stat": "speedPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % movement speed"
+              }
+            ]
+          },
+          {
+            "id": "assassin_mastery1",
+            "name": "Executioner",
+            "description": "Massive critical strikes.",
+            "nodes": [
+              {
+                "id": "assassin_m1_0",
+                "name": "Executioner I",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "assassin_m1_1",
+                "name": "Executioner II",
+                "stat": "dmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 % damage per point"
+              },
+              {
+                "id": "assassin_m1_2",
+                "name": "Executioner III",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "assassin_m1_3",
+                "name": "Executioner IV",
+                "stat": "dmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % damage per point"
+              },
+              {
+                "id": "assassin_m1_4",
+                "name": "Executioner Keystone",
+                "stat": "critPct",
+                "perPoint": 15,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +15 % crit chance (absolute)"
+              }
+            ]
+          },
+          {
+            "id": "assassin_mastery2",
+            "name": "Venomancer",
+            "description": "Poisons that keep you alive.",
+            "nodes": [
+              {
+                "id": "assassin_m2_0",
+                "name": "Venomancer I",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "assassin_m2_1",
+                "name": "Venomancer II",
+                "stat": "skillDmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 % skill damage per point"
+              },
+              {
+                "id": "assassin_m2_2",
+                "name": "Venomancer III",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "assassin_m2_3",
+                "name": "Venomancer IV",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "assassin_m2_4",
+                "name": "Venomancer Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % skill damage"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "templar": {
+      "id": "templar",
+      "name": "Pyre Templar",
+      "title": "Inquisitor of the Ember Rite",
+      "blurb": "Fire-blessed sword knight. Starts with a sword.",
+      "resource": {
+        "name": "Faith",
+        "color": "#E67E22",
+        "max": 140
+      },
+      "stats": {
+        "hp": 150,
+        "armor": 22,
+        "moveSpeed": 162,
+        "aspdMod": 0.9,
+        "crit": 0.13,
+        "regen": 6
+      },
+      "startingWeapon": "sword",
+      "classSkill": {
+        "name": "Pyre Rain",
+        "mechanic": "rain",
+        "cost": 32,
+        "cooldown": 8,
+        "params": {
+          "radius": 130,
+          "duration": 2.0,
+          "ticks": 7,
+          "dmgMult": 0.9,
+          "delay": 0.4,
+          "color": "#ff9a3c"
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Pyre Rain",
+        "mechanic": "rain",
+        "nodes": [
+          {
+            "id": "templar_cs_power",
+            "name": "Honed Pyre Rain",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "templar_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "templar_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "templar_cs_ticks",
+            "name": "Downpour",
+            "target": "param",
+            "key": "ticks",
+            "op": "add",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "description": "+2 strikes per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "templar_cs_radius",
+            "name": "Wide Reach",
+            "target": "param",
+            "key": "radius",
+            "op": "add",
+            "perPoint": 20,
+            "maxPoints": 3,
+            "description": "+20 radius per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "templar_b0",
+            "name": "Faith Armor",
+            "stat": "armor",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 flat armor per point"
+          },
+          {
+            "id": "templar_b1",
+            "name": "Fervor",
+            "stat": "dmgPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % damage per point"
+          },
+          {
+            "id": "templar_b2",
+            "name": "Ember Soul",
+            "stat": "skillDmgPct",
+            "perPoint": 4,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+4 % skill damage per point"
+          },
+          {
+            "id": "templar_b3",
+            "name": "Devotion",
+            "stat": "regenPct",
+            "perPoint": 5,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+5 % resource regeneration per point"
+          },
+          {
+            "id": "templar_b4",
+            "name": "Vigil",
+            "stat": "hpPct",
+            "perPoint": 3,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+3 % maximum health per point"
+          },
+          {
+            "id": "templar_b5",
+            "name": "Purge",
+            "stat": "critPct",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 % crit chance (absolute) per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "templar_mastery0",
+            "name": "Inquisitor",
+            "description": "Fire and judgement.",
+            "nodes": [
+              {
+                "id": "templar_m0_0",
+                "name": "Inquisitor I",
+                "stat": "skillDmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % skill damage per point"
+              },
+              {
+                "id": "templar_m0_1",
+                "name": "Inquisitor II",
+                "stat": "critPct",
+                "perPoint": 2,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+2 % crit chance (absolute) per point"
+              },
+              {
+                "id": "templar_m0_2",
+                "name": "Inquisitor III",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "templar_m0_3",
+                "name": "Inquisitor IV",
+                "stat": "dmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+4 % damage per point"
+              },
+              {
+                "id": "templar_m0_4",
+                "name": "Inquisitor Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % skill damage"
+              }
+            ]
+          },
+          {
+            "id": "templar_mastery1",
+            "name": "Crusader",
+            "description": "Holy steel and endurance.",
+            "nodes": [
+              {
+                "id": "templar_m1_0",
+                "name": "Crusader I",
+                "stat": "armor",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 flat armor per point"
+              },
+              {
+                "id": "templar_m1_1",
+                "name": "Crusader II",
+                "stat": "dmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % damage per point"
+              },
+              {
+                "id": "templar_m1_2",
+                "name": "Crusader III",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "templar_m1_3",
+                "name": "Crusader IV",
+                "stat": "armor",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+6 flat armor per point"
+              },
+              {
+                "id": "templar_m1_4",
+                "name": "Crusader Keystone",
+                "stat": "dmgPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % damage"
+              }
+            ]
+          },
+          {
+            "id": "templar_mastery2",
+            "name": "Pyre Saint",
+            "description": "Endless faith: resource and cooldowns.",
+            "nodes": [
+              {
+                "id": "templar_m2_0",
+                "name": "Pyre Saint I",
+                "stat": "regenPct",
+                "perPoint": 8,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+8 % resource regeneration per point"
+              },
+              {
+                "id": "templar_m2_1",
+                "name": "Pyre Saint II",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "templar_m2_2",
+                "name": "Pyre Saint III",
+                "stat": "resMax",
+                "perPoint": 15,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+15 flat maximum resource per point"
+              },
+              {
+                "id": "templar_m2_3",
+                "name": "Pyre Saint IV",
+                "stat": "cdrPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % cooldown recovery speed per point"
+              },
+              {
+                "id": "templar_m2_4",
+                "name": "Pyre Saint Keystone",
+                "stat": "potionPct",
+                "perPoint": 60,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +60 % potion healing"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "mercenary": {
+      "id": "mercenary",
+      "name": "Powder Mercenary",
+      "title": "Gunsmith of the Free Companies",
+      "blurb": "Gunpowder fighter with recoil and blasts. Starts with a hand cannon.",
+      "resource": {
+        "name": "Powder",
+        "color": "#D48834",
+        "max": 100
+      },
+      "stats": {
+        "hp": 140,
+        "armor": 19,
+        "moveSpeed": 176,
+        "aspdMod": 1.07,
+        "crit": 0.15,
+        "regen": 6
+      },
+      "startingWeapon": "firearm",
+      "classSkill": {
+        "name": "Powder Keg",
+        "mechanic": "volley",
+        "cost": 28,
+        "cooldown": 6,
+        "params": {
+          "count": 12,
+          "spreadDeg": 360,
+          "speed": 700,
+          "pierce": 0,
+          "dmgMult": 1.0,
+          "size": 5,
+          "range": 240,
+          "color": "#ffb347"
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Powder Keg",
+        "mechanic": "volley",
+        "nodes": [
+          {
+            "id": "mercenary_cs_power",
+            "name": "Honed Powder Keg",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "mercenary_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "mercenary_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "mercenary_cs_count",
+            "name": "Multishot",
+            "target": "param",
+            "key": "count",
+            "op": "add",
+            "perPoint": 1,
+            "maxPoints": 4,
+            "description": "+1 projectile per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "mercenary_cs_pierce",
+            "name": "Piercing",
+            "target": "param",
+            "key": "pierce",
+            "op": "add",
+            "perPoint": 1,
+            "maxPoints": 2,
+            "description": "+1 pierce per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "mercenary_b0",
+            "name": "Gunnery",
+            "stat": "dmgPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % damage per point"
+          },
+          {
+            "id": "mercenary_b1",
+            "name": "Quick Reload",
+            "stat": "aspdPct",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 % attack speed per point"
+          },
+          {
+            "id": "mercenary_b2",
+            "name": "Brigandine",
+            "stat": "armor",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 flat armor per point"
+          },
+          {
+            "id": "mercenary_b3",
+            "name": "Powder Stores",
+            "stat": "resMax",
+            "perPoint": 10,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+10 flat maximum resource per point"
+          },
+          {
+            "id": "mercenary_b4",
+            "name": "Steady Hand",
+            "stat": "critPct",
+            "perPoint": 2,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+2 % crit chance (absolute) per point"
+          },
+          {
+            "id": "mercenary_b5",
+            "name": "Field Medic",
+            "stat": "potionPct",
+            "perPoint": 10,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+10 % potion healing per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "mercenary_mastery0",
+            "name": "Gunslinger",
+            "description": "Fast trigger and crits.",
+            "nodes": [
+              {
+                "id": "mercenary_m0_0",
+                "name": "Gunslinger I",
+                "stat": "aspdPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % attack speed per point"
+              },
+              {
+                "id": "mercenary_m0_1",
+                "name": "Gunslinger II",
+                "stat": "critPct",
+                "perPoint": 2,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+2 % crit chance (absolute) per point"
+              },
+              {
+                "id": "mercenary_m0_2",
+                "name": "Gunslinger III",
+                "stat": "aspdPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+5 % attack speed per point"
+              },
+              {
+                "id": "mercenary_m0_3",
+                "name": "Gunslinger IV",
+                "stat": "critPct",
+                "perPoint": 3,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+3 % crit chance (absolute) per point"
+              },
+              {
+                "id": "mercenary_m0_4",
+                "name": "Gunslinger Keystone",
+                "stat": "dmgPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % damage"
+              }
+            ]
+          },
+          {
+            "id": "mercenary_mastery1",
+            "name": "Demolitionist",
+            "description": "Explosives and skill damage.",
+            "nodes": [
+              {
+                "id": "mercenary_m1_0",
+                "name": "Demolitionist I",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "mercenary_m1_1",
+                "name": "Demolitionist II",
+                "stat": "kbPct",
+                "perPoint": 15,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+15 % knockback dealt per point"
+              },
+              {
+                "id": "mercenary_m1_2",
+                "name": "Demolitionist III",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "mercenary_m1_3",
+                "name": "Demolitionist IV",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "mercenary_m1_4",
+                "name": "Demolitionist Keystone",
+                "stat": "skillDmgPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % skill damage"
+              }
+            ]
+          },
+          {
+            "id": "mercenary_mastery2",
+            "name": "Sellsword",
+            "description": "Tough professional soldier.",
+            "nodes": [
+              {
+                "id": "mercenary_m2_0",
+                "name": "Sellsword I",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "mercenary_m2_1",
+                "name": "Sellsword II",
+                "stat": "armor",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 flat armor per point"
+              },
+              {
+                "id": "mercenary_m2_2",
+                "name": "Sellsword III",
+                "stat": "leechPct",
+                "perPoint": 1,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+1 % of damage healed per point"
+              },
+              {
+                "id": "mercenary_m2_3",
+                "name": "Sellsword IV",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "mercenary_m2_4",
+                "name": "Sellsword Keystone",
+                "stat": "armor",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 flat armor"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "summoner": {
+      "id": "summoner",
+      "name": "Pactbinder",
+      "title": "Speaker of Beast and Spirit Pacts",
+      "blurb": "Binds spirits to fight beside them. Starts with gauntlets.",
+      "resource": {
+        "name": "Pact",
+        "color": "#D16B2F",
+        "max": 150
+      },
+      "stats": {
+        "hp": 125,
+        "armor": 16,
+        "moveSpeed": 162,
+        "aspdMod": 0.85,
+        "crit": 0.11,
+        "regen": 6
+      },
+      "startingWeapon": "gauntlets",
+      "classSkill": {
+        "name": "Spirit Lash",
+        "mechanic": "chain",
+        "cost": 26,
+        "cooldown": 4,
+        "params": {
+          "jumps": 5,
+          "range": 240,
+          "falloff": 0.85,
+          "dmgMult": 2.0
+        }
+      },
+      "classSkillTree": {
+        "skillName": "Spirit Lash",
+        "mechanic": "chain",
+        "nodes": [
+          {
+            "id": "summoner_cs_power",
+            "name": "Honed Spirit Lash",
+            "target": "param",
+            "key": "dmgMult",
+            "op": "mul",
+            "perPoint": 0.1,
+            "maxPoints": 5,
+            "description": "+10% skill damage per point"
+          },
+          {
+            "id": "summoner_cs_cost",
+            "name": "Efficient Casting",
+            "target": "cost",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% resource cost per point"
+          },
+          {
+            "id": "summoner_cs_cd",
+            "name": "Swift Recovery",
+            "target": "cooldown",
+            "op": "mul",
+            "perPoint": -0.08,
+            "maxPoints": 3,
+            "description": "-8% cooldown per point"
+          },
+          {
+            "id": "summoner_cs_jumps",
+            "name": "Arcing",
+            "target": "param",
+            "key": "jumps",
+            "op": "add",
+            "perPoint": 1,
+            "maxPoints": 3,
+            "description": "+1 jump per point",
+            "requiresPointsInTree": 2
+          },
+          {
+            "id": "summoner_cs_falloff",
+            "name": "Conduction",
+            "target": "param",
+            "key": "falloff",
+            "op": "add",
+            "perPoint": 0.04,
+            "maxPoints": 2,
+            "description": "less damage lost per jump per point",
+            "requiresPointsInTree": 2
+          }
+        ]
+      },
+      "passiveTree": {
+        "base": [
+          {
+            "id": "summoner_b0",
+            "name": "Pact Strength",
+            "stat": "skillDmgPct",
+            "perPoint": 4,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+4 % skill damage per point"
+          },
+          {
+            "id": "summoner_b1",
+            "name": "Spirit Ward",
+            "stat": "armor",
+            "perPoint": 3,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+3 flat armor per point"
+          },
+          {
+            "id": "summoner_b2",
+            "name": "Bond",
+            "stat": "resMax",
+            "perPoint": 10,
+            "maxPoints": 5,
+            "requiresPointsInTree": 0,
+            "description": "+10 flat maximum resource per point"
+          },
+          {
+            "id": "summoner_b3",
+            "name": "Kinship",
+            "stat": "regenPct",
+            "perPoint": 5,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+5 % resource regeneration per point"
+          },
+          {
+            "id": "summoner_b4",
+            "name": "Beast Hide",
+            "stat": "hpPct",
+            "perPoint": 3,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+3 % maximum health per point"
+          },
+          {
+            "id": "summoner_b5",
+            "name": "Command",
+            "stat": "cdrPct",
+            "perPoint": 3,
+            "maxPoints": 3,
+            "requiresPointsInTree": 0,
+            "description": "+3 % cooldown recovery speed per point"
+          }
+        ],
+        "masteries": [
+          {
+            "id": "summoner_mastery0",
+            "name": "Beastmaster",
+            "description": "Fights alongside beasts: melee power.",
+            "nodes": [
+              {
+                "id": "summoner_m0_0",
+                "name": "Beastmaster I",
+                "stat": "dmgPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+4 % damage per point"
+              },
+              {
+                "id": "summoner_m0_1",
+                "name": "Beastmaster II",
+                "stat": "aspdPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % attack speed per point"
+              },
+              {
+                "id": "summoner_m0_2",
+                "name": "Beastmaster III",
+                "stat": "hpPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+4 % maximum health per point"
+              },
+              {
+                "id": "summoner_m0_3",
+                "name": "Beastmaster IV",
+                "stat": "dmgPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+5 % damage per point"
+              },
+              {
+                "id": "summoner_m0_4",
+                "name": "Beastmaster Keystone",
+                "stat": "aspdPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % attack speed"
+              }
+            ]
+          },
+          {
+            "id": "summoner_mastery1",
+            "name": "Spiritcaller",
+            "description": "Spirit magic and cooldowns.",
+            "nodes": [
+              {
+                "id": "summoner_m1_0",
+                "name": "Spiritcaller I",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "summoner_m1_1",
+                "name": "Spiritcaller II",
+                "stat": "cdrPct",
+                "perPoint": 4,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+4 % cooldown recovery speed per point"
+              },
+              {
+                "id": "summoner_m1_2",
+                "name": "Spiritcaller III",
+                "stat": "skillDmgPct",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+6 % skill damage per point"
+              },
+              {
+                "id": "summoner_m1_3",
+                "name": "Spiritcaller IV",
+                "stat": "regenPct",
+                "perPoint": 8,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+8 % resource regeneration per point"
+              },
+              {
+                "id": "summoner_m1_4",
+                "name": "Spiritcaller Keystone",
+                "stat": "cdrPct",
+                "perPoint": 18,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +18 % cooldown recovery speed"
+              }
+            ]
+          },
+          {
+            "id": "summoner_mastery2",
+            "name": "Covenant Keeper",
+            "description": "Protected by ancient pacts.",
+            "nodes": [
+              {
+                "id": "summoner_m2_0",
+                "name": "Covenant Keeper I",
+                "stat": "armor",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 0,
+                "description": "+5 flat armor per point"
+              },
+              {
+                "id": "summoner_m2_1",
+                "name": "Covenant Keeper II",
+                "stat": "hpPct",
+                "perPoint": 5,
+                "maxPoints": 3,
+                "requiresPointsInTree": 2,
+                "description": "+5 % maximum health per point"
+              },
+              {
+                "id": "summoner_m2_2",
+                "name": "Covenant Keeper III",
+                "stat": "potionPct",
+                "perPoint": 15,
+                "maxPoints": 3,
+                "requiresPointsInTree": 4,
+                "description": "+15 % potion healing per point"
+              },
+              {
+                "id": "summoner_m2_3",
+                "name": "Covenant Keeper IV",
+                "stat": "armor",
+                "perPoint": 6,
+                "maxPoints": 3,
+                "requiresPointsInTree": 6,
+                "description": "+6 flat armor per point"
+              },
+              {
+                "id": "summoner_m2_4",
+                "name": "Covenant Keeper Keystone",
+                "stat": "hpPct",
+                "perPoint": 24,
+                "maxPoints": 1,
+                "requiresPointsInTree": 8,
+                "description": "Keystone: +24 % maximum health"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "weaponSkillTrees": {
+    "sword": {
+      "skillName": "Gale Thrust",
+      "mechanic": "dash_strike",
+      "nodes": [
+        {
+          "id": "sword_power",
+          "name": "Honed Gale Thrust",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "sword_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "sword_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "sword_distance",
+          "name": "Long Stride",
+          "target": "param",
+          "key": "distance",
+          "op": "add",
+          "perPoint": 40,
+          "maxPoints": 3,
+          "description": "+40 dash distance per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "sword_width",
+          "name": "Broad Path",
+          "target": "param",
+          "key": "width",
+          "op": "add",
+          "perPoint": 14,
+          "maxPoints": 3,
+          "description": "+14 path width per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "greatsword": {
+      "skillName": "Cyclone Edge",
+      "mechanic": "whirlwind",
+      "nodes": [
+        {
+          "id": "greatsword_power",
+          "name": "Honed Cyclone Edge",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "greatsword_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "greatsword_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "greatsword_duration",
+          "name": "Endurance",
+          "target": "param",
+          "key": "duration",
+          "op": "add",
+          "perPoint": 0.5,
+          "maxPoints": 3,
+          "description": "+0.5s spin duration per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "greatsword_radius",
+          "name": "Wide Reach",
+          "target": "param",
+          "key": "radius",
+          "op": "add",
+          "perPoint": 15,
+          "maxPoints": 3,
+          "description": "+15 spin radius per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "halberd": {
+      "skillName": "Skyfall Cleave",
+      "mechanic": "leap_slam",
+      "nodes": [
+        {
+          "id": "halberd_power",
+          "name": "Honed Skyfall Cleave",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "halberd_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "halberd_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "halberd_radius",
+          "name": "Wide Reach",
+          "target": "param",
+          "key": "radius",
+          "op": "add",
+          "perPoint": 20,
+          "maxPoints": 3,
+          "description": "+20 landing radius per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "halberd_maxDistance",
+          "name": "High Vault",
+          "target": "param",
+          "key": "maxDistance",
+          "op": "add",
+          "perPoint": 60,
+          "maxPoints": 2,
+          "description": "+60 leap distance per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "spear": {
+      "skillName": "Hurled Spear",
+      "mechanic": "volley",
+      "nodes": [
+        {
+          "id": "spear_power",
+          "name": "Honed Hurled Spear",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "spear_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "spear_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "spear_count",
+          "name": "Multishot",
+          "target": "param",
+          "key": "count",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 4,
+          "description": "+1 projectile per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "spear_pierce",
+          "name": "Piercing",
+          "target": "param",
+          "key": "pierce",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 2,
+          "description": "+1 pierce per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "daggers": {
+      "skillName": "Shadowstep Flurry",
+      "mechanic": "blink_strike",
+      "nodes": [
+        {
+          "id": "daggers_power",
+          "name": "Honed Shadowstep Flurry",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "daggers_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "daggers_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "daggers_hits",
+          "name": "Flurry",
+          "target": "param",
+          "key": "hits",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 3,
+          "description": "+1 strike per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "daggers_range",
+          "name": "Far Step",
+          "target": "param",
+          "key": "range",
+          "op": "add",
+          "perPoint": 60,
+          "maxPoints": 2,
+          "description": "+60 blink range per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "claws": {
+      "skillName": "Blood Frenzy",
+      "mechanic": "frenzy",
+      "nodes": [
+        {
+          "id": "claws_power",
+          "name": "Honed Blood Frenzy",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "claws_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "claws_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "claws_duration",
+          "name": "Endurance",
+          "target": "param",
+          "key": "duration",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 3,
+          "description": "+1s duration per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "claws_aspdMult",
+          "name": "Bloodrush",
+          "target": "param",
+          "key": "aspdMult",
+          "op": "add",
+          "perPoint": 0.1,
+          "maxPoints": 3,
+          "description": "+10% attack speed while active per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "gauntlets": {
+      "skillName": "Earthbreaker",
+      "mechanic": "nova",
+      "nodes": [
+        {
+          "id": "gauntlets_power",
+          "name": "Honed Earthbreaker",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "gauntlets_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "gauntlets_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "gauntlets_radius",
+          "name": "Wide Reach",
+          "target": "param",
+          "key": "radius",
+          "op": "add",
+          "perPoint": 25,
+          "maxPoints": 3,
+          "description": "+25 radius per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "gauntlets_knockback",
+          "name": "Concussion",
+          "target": "param",
+          "key": "knockback",
+          "op": "add",
+          "perPoint": 25,
+          "maxPoints": 2,
+          "description": "+25 knockback per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "cleaver": {
+      "skillName": "Fissure Strike",
+      "mechanic": "piercing_shot",
+      "nodes": [
+        {
+          "id": "cleaver_power",
+          "name": "Honed Fissure Strike",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "cleaver_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "cleaver_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "cleaver_width",
+          "name": "Broad Path",
+          "target": "param",
+          "key": "width",
+          "op": "add",
+          "perPoint": 15,
+          "maxPoints": 3,
+          "description": "+15 width per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "cleaver_length",
+          "name": "Long Reach",
+          "target": "param",
+          "key": "length",
+          "op": "add",
+          "perPoint": 80,
+          "maxPoints": 2,
+          "description": "+80 length per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "bow": {
+      "skillName": "Volley",
+      "mechanic": "volley",
+      "nodes": [
+        {
+          "id": "bow_power",
+          "name": "Honed Volley",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "bow_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "bow_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "bow_count",
+          "name": "Multishot",
+          "target": "param",
+          "key": "count",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 4,
+          "description": "+1 projectile per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "bow_pierce",
+          "name": "Piercing",
+          "target": "param",
+          "key": "pierce",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 2,
+          "description": "+1 pierce per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "crossbow": {
+      "skillName": "Ballista Bolt",
+      "mechanic": "piercing_shot",
+      "nodes": [
+        {
+          "id": "crossbow_power",
+          "name": "Honed Ballista Bolt",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "crossbow_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "crossbow_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "crossbow_width",
+          "name": "Broad Path",
+          "target": "param",
+          "key": "width",
+          "op": "add",
+          "perPoint": 15,
+          "maxPoints": 3,
+          "description": "+15 width per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "crossbow_length",
+          "name": "Long Reach",
+          "target": "param",
+          "key": "length",
+          "op": "add",
+          "perPoint": 80,
+          "maxPoints": 2,
+          "description": "+80 length per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "firearm": {
+      "skillName": "Scattershot",
+      "mechanic": "volley",
+      "nodes": [
+        {
+          "id": "firearm_power",
+          "name": "Honed Scattershot",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "firearm_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "firearm_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "firearm_count",
+          "name": "Multishot",
+          "target": "param",
+          "key": "count",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 4,
+          "description": "+1 projectile per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "firearm_pierce",
+          "name": "Piercing",
+          "target": "param",
+          "key": "pierce",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 2,
+          "description": "+1 pierce per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "wand": {
+      "skillName": "Chain Lightning",
+      "mechanic": "chain",
+      "nodes": [
+        {
+          "id": "wand_power",
+          "name": "Honed Chain Lightning",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "wand_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "wand_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "wand_jumps",
+          "name": "Arcing",
+          "target": "param",
+          "key": "jumps",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 3,
+          "description": "+1 jump per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "wand_falloff",
+          "name": "Conduction",
+          "target": "param",
+          "key": "falloff",
+          "op": "add",
+          "perPoint": 0.04,
+          "maxPoints": 2,
+          "description": "less damage lost per jump per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "staff": {
+      "skillName": "Storm Call",
+      "mechanic": "rain",
+      "nodes": [
+        {
+          "id": "staff_power",
+          "name": "Honed Storm Call",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "staff_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "staff_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "staff_ticks",
+          "name": "Downpour",
+          "target": "param",
+          "key": "ticks",
+          "op": "add",
+          "perPoint": 2,
+          "maxPoints": 3,
+          "description": "+2 strikes per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "staff_radius",
+          "name": "Wide Reach",
+          "target": "param",
+          "key": "radius",
+          "op": "add",
+          "perPoint": 20,
+          "maxPoints": 3,
+          "description": "+20 radius per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    },
+    "artifact": {
+      "skillName": "Warding Orbs",
+      "mechanic": "orbit",
+      "nodes": [
+        {
+          "id": "artifact_power",
+          "name": "Honed Warding Orbs",
+          "target": "param",
+          "key": "dmgMult",
+          "op": "mul",
+          "perPoint": 0.1,
+          "maxPoints": 5,
+          "description": "+10% skill damage per point"
+        },
+        {
+          "id": "artifact_cost",
+          "name": "Efficient Casting",
+          "target": "cost",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% resource cost per point"
+        },
+        {
+          "id": "artifact_cd",
+          "name": "Swift Recovery",
+          "target": "cooldown",
+          "op": "mul",
+          "perPoint": -0.08,
+          "maxPoints": 3,
+          "description": "-8% cooldown per point"
+        },
+        {
+          "id": "artifact_count",
+          "name": "Multishot",
+          "target": "param",
+          "key": "count",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 3,
+          "description": "+1 orb per point",
+          "requiresPointsInTree": 2
+        },
+        {
+          "id": "artifact_duration",
+          "name": "Endurance",
+          "target": "param",
+          "key": "duration",
+          "op": "add",
+          "perPoint": 1,
+          "maxPoints": 3,
+          "description": "+1s duration per point",
+          "requiresPointsInTree": 2
+        }
+      ]
+    }
+  }
+}

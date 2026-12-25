@@ -1,0 +1,1620 @@
+{
+  "version": "1.0.0",
+  "title": "Weapon Skillsets: movesets, reach and skills per weapon family",
+  "howItWorks": [
+    "The equipped weapon decides the basic attack (moveset, reach, speed) and the weapon skill (Q / right-click). The class decides HP, resource, armor, move speed and the class skill (R).",
+    "Every weapon from weapons.json belongs to one family through its weaponType (see sourceTypes). Each family has a 'handling' block, a 'basic' attack and one 'skill'.",
+    "Final damage per hit = handling.baseDamage x rarity multiplier x item level scaling x step dmgMult (or skill dmgMult).",
+    "Attack interval = 1 / (handling.attackSpeed x class attack-speed modifier x affix bonuses) x step timeMult.",
+    "The game prototype (act1_prototype.html) loads this file at start. Edit numbers here and reload to retune; no code change needed."
+  ],
+  "fieldGuide": {
+    "handling.baseDamage": "Damage per hit before rarity, level and multipliers.",
+    "handling.attackSpeed": "Attacks per second at step timeMult 1.0.",
+    "handling.moveSpeedMult": "Multiplier on class move speed while this weapon is equipped.",
+    "handling.moveWhileAttacking": "If false, the player is slowed to 25% speed during each swing (heavy weapons).",
+    "handling.hitstopMs": "Freeze-frame length on hit. Higher = heavier feel.",
+    "handling.knockback": "Pixels enemies are pushed per hit (bosses ignore knockback).",
+    "handling.cameraShake": "Screen shake per hit that connects.",
+    "handling.recoil": "Firearms only: pixels the player is pushed back per shot.",
+    "handling.innateLeechPct": "Percent of damage dealt returned as health.",
+    "basic.pattern": "'combo' = a melee chain of steps; 'projectile' = ranged shots.",
+    "basic.comboResetSec": "Pause after which the combo restarts at step 1.",
+    "steps[].shape": "'arc' = cone in front (range + arcDeg); 'line' = thrust rectangle (range + width); 'circle' = ring around the player (range = radius).",
+    "steps[].lunge": "Pixels the player steps forward with the swing.",
+    "steps[].timeMult": "Multiplier on the attack interval after this step (finishers are slower).",
+    "projectile.pierce": "Extra enemies a shot passes through.",
+    "projectile.homing": "Turn rate in radians per second toward the nearest enemy (0 = straight).",
+    "projectile.aoeRadius": "Explosion radius on impact (0 = single target).",
+    "skill.cost / cooldown": "Resource cost (class resource) and cooldown in seconds.",
+    "skill.mechanic": "dash_strike | whirlwind | leap_slam | volley | blink_strike | frenzy | nova | piercing_shot | chain | rain | orbit. Params for each are listed in mechanics."
+  },
+  "mechanics": {
+    "dash_strike": "Move instantly toward the cursor (distance). Hit everything within width/2 of the path for dmgMult. iFrames = seconds of invulnerability.",
+    "whirlwind": "For duration, hit everything within radius every tickRate seconds for dmgMult. Movement runs at moveMult. Basic attacks are disabled while spinning.",
+    "leap_slam": "Jump to the cursor (capped at maxDistance) over airTime seconds while invulnerable, then hit everything within radius on landing.",
+    "volley": "Fire count projectiles spread over spreadDeg. pierce, speed, range and size work like basic projectiles. Optional recoil pushes the player back.",
+    "blink_strike": "Teleport next to the enemy nearest the cursor (within range) and hit it 'hits' times for dmgMult each.",
+    "frenzy": "Self-buff for duration: attack speed x aspdMult, move speed x moveMult, plus leechPct life steal.",
+    "nova": "Instant ring around the player: radius, dmgMult, knockback.",
+    "piercing_shot": "After 'delay' seconds (aim line shown), hit everything in a rectangle of length x width toward the cursor.",
+    "chain": "Strike the enemy nearest the cursor, then jump up to 'jumps' times to enemies within range, damage x falloff per jump.",
+    "rain": "Mark a circle at the cursor; after delay, strike everything inside it 'ticks' times spread over duration.",
+    "orbit": "Spawn count orbs circling the player at radius for duration; each orb hits an enemy at most once per hitInterval."
+  },
+  "classDefaults": {
+    "paladin": "halberd",
+    "ranger": "bow",
+    "sorceress": "staff",
+    "note": "Starting weapon family per class. Drops roll the class's affinity families more often (see dropRules)."
+  },
+  "dropRules": {
+    "affinityChance": 0.45,
+    "note": "With affinityChance a drop comes from a family whose classAffinity lists the current class; otherwise from any family. Any class can equip any weapon."
+  },
+  "families": {
+    "sword": {
+      "displayName": "Sword",
+      "sourceTypes": [
+        "Sword",
+        "Heavy Ruler / Blade"
+      ],
+      "nouns": [
+        "Longsword",
+        "Broadsword",
+        "Arming Sword",
+        "Blade"
+      ],
+      "classAffinity": [
+        "paladin"
+      ],
+      "feel": "Balanced and responsive. Quick three-hit chain that ends in a reaching thrust; you can walk while swinging.",
+      "handling": {
+        "baseDamage": 18,
+        "attackSpeed": 1.4,
+        "moveSpeedMult": 1.0,
+        "moveWhileAttacking": true,
+        "hitstopMs": 40,
+        "knockback": 22,
+        "cameraShake": 0
+      },
+      "basic": {
+        "pattern": "combo",
+        "comboResetSec": 0.8,
+        "steps": [
+          {
+            "shape": "arc",
+            "range": 72,
+            "arcDeg": 110,
+            "dmgMult": 1.0,
+            "lunge": 10,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "arc",
+            "range": 72,
+            "arcDeg": 120,
+            "dmgMult": 1.0,
+            "lunge": 10,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "line",
+            "range": 105,
+            "width": 34,
+            "dmgMult": 1.6,
+            "lunge": 26,
+            "timeMult": 1.3
+          }
+        ]
+      },
+      "skill": {
+        "id": "gale_thrust",
+        "name": "Gale Thrust",
+        "cost": 24,
+        "cooldown": 4.0,
+        "mechanic": "dash_strike",
+        "params": {
+          "distance": 240,
+          "width": 56,
+          "dmgMult": 2.2,
+          "endRadius": 0,
+          "iFrames": 0.3
+        },
+        "description": "Dash through enemies toward the cursor, cutting everything along the path.",
+        "feel": "Fast and clean. Short trail, light shake, no wind-up."
+      },
+      "icons": {
+        "common": [
+          3,
+          18,
+          32,
+          46,
+          60
+        ],
+        "uncommon": [
+          4,
+          15,
+          29,
+          43,
+          57
+        ],
+        "legendary": [
+          2,
+          9,
+          23,
+          37,
+          51
+        ],
+        "god-slayer": [
+          3,
+          17,
+          31,
+          45,
+          59
+        ],
+        "basic": [
+          7,
+          21,
+          35,
+          49
+        ],
+        "unique": [
+          13,
+          27,
+          41,
+          55
+        ],
+        "myth-grade": [
+          6,
+          20,
+          34,
+          48
+        ]
+      }
+    },
+    "greatsword": {
+      "displayName": "Greatsword",
+      "sourceTypes": [
+        "Greatsword",
+        "Heavy Ruler / Greatsword",
+        "Greatsword / Staff"
+      ],
+      "nouns": [
+        "Greatsword",
+        "Claymore",
+        "Zweihander",
+        "Executioner"
+      ],
+      "classAffinity": [
+        "paladin"
+      ],
+      "feel": "Slow, wide and heavy. Each swing roots you in place and shoves enemies back. Big hitstop sells the weight.",
+      "handling": {
+        "baseDamage": 38,
+        "attackSpeed": 0.75,
+        "moveSpeedMult": 0.9,
+        "moveWhileAttacking": false,
+        "hitstopMs": 80,
+        "knockback": 55,
+        "cameraShake": 4
+      },
+      "basic": {
+        "pattern": "combo",
+        "comboResetSec": 1.1,
+        "steps": [
+          {
+            "shape": "arc",
+            "range": 100,
+            "arcDeg": 160,
+            "dmgMult": 1.0,
+            "lunge": 14,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "arc",
+            "range": 110,
+            "arcDeg": 180,
+            "dmgMult": 1.35,
+            "lunge": 20,
+            "timeMult": 1.25
+          }
+        ]
+      },
+      "skill": {
+        "id": "cyclone_edge",
+        "name": "Cyclone Edge",
+        "cost": 30,
+        "cooldown": 6.0,
+        "mechanic": "whirlwind",
+        "params": {
+          "duration": 2.0,
+          "radius": 115,
+          "tickRate": 0.25,
+          "dmgMult": 0.7,
+          "moveMult": 0.7
+        },
+        "description": "Spin with the blade outstretched, hitting everything around you every quarter second. You can steer while spinning.",
+        "feel": "A steady whirl with a ring of sparks. Hits tick evenly; no hitstop during the spin."
+      },
+      "icons": {
+        "basic": [
+          4,
+          6,
+          20,
+          34,
+          48
+        ],
+        "unique": [
+          0,
+          12,
+          26,
+          40,
+          54
+        ],
+        "legendary": [
+          4,
+          8,
+          22,
+          36,
+          50
+        ],
+        "myth-grade": [
+          0,
+          19,
+          33,
+          47,
+          61
+        ],
+        "god-slayer": [
+          0,
+          4,
+          16,
+          30,
+          44,
+          58
+        ],
+        "common": [
+          17,
+          31,
+          45,
+          59
+        ],
+        "uncommon": [
+          14,
+          28,
+          42,
+          56
+        ]
+      }
+    },
+    "halberd": {
+      "displayName": "Halberd",
+      "sourceTypes": [
+        "Halberd",
+        "Halberd / Glaive",
+        "Spear / Halberd"
+      ],
+      "nouns": [
+        "Halberd",
+        "Poleaxe",
+        "Glaive",
+        "Bardiche"
+      ],
+      "classAffinity": [
+        "paladin"
+      ],
+      "feel": "Long reach with three different strikes: a wide sweep, a long thrust, then a heavy overhead chop. Keeps enemies at polearm distance.",
+      "handling": {
+        "baseDamage": 28,
+        "attackSpeed": 0.95,
+        "moveSpeedMult": 0.95,
+        "moveWhileAttacking": false,
+        "hitstopMs": 60,
+        "knockback": 40,
+        "cameraShake": 2
+      },
+      "basic": {
+        "pattern": "combo",
+        "comboResetSec": 1.0,
+        "steps": [
+          {
+            "shape": "arc",
+            "range": 108,
+            "arcDeg": 140,
+            "dmgMult": 1.0,
+            "lunge": 8,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "line",
+            "range": 140,
+            "width": 30,
+            "dmgMult": 1.15,
+            "lunge": 18,
+            "timeMult": 0.9
+          },
+          {
+            "shape": "arc",
+            "range": 118,
+            "arcDeg": 80,
+            "dmgMult": 1.7,
+            "lunge": 12,
+            "timeMult": 1.35
+          }
+        ]
+      },
+      "skill": {
+        "id": "skyfall_cleave",
+        "name": "Skyfall Cleave",
+        "cost": 30,
+        "cooldown": 5.0,
+        "mechanic": "leap_slam",
+        "params": {
+          "maxDistance": 300,
+          "radius": 125,
+          "dmgMult": 2.6,
+          "airTime": 0.35,
+          "knockback": 70
+        },
+        "description": "Vault toward the cursor and bring the blade down, hitting everything where you land.",
+        "feel": "The player is safe in the air. Hard landing with a big shake and a dust ring."
+      },
+      "icons": {
+        "uncommon": [
+          5,
+          18,
+          32,
+          46,
+          60
+        ],
+        "unique": [
+          5,
+          16,
+          30,
+          44,
+          58
+        ],
+        "legendary": [
+          3,
+          12,
+          26,
+          40,
+          54
+        ],
+        "god-slayer": [
+          5,
+          6,
+          20,
+          34,
+          48
+        ],
+        "basic": [
+          10,
+          24,
+          38,
+          52
+        ],
+        "common": [
+          7,
+          21,
+          35,
+          49
+        ],
+        "myth-grade": [
+          9,
+          23,
+          37,
+          51
+        ]
+      }
+    },
+    "spear": {
+      "displayName": "Spear",
+      "sourceTypes": [
+        "Spear"
+      ],
+      "nouns": [
+        "Spear",
+        "Pike",
+        "Lance",
+        "Partisan"
+      ],
+      "classAffinity": [
+        "ranger"
+      ],
+      "feel": "Fast, narrow thrusts at long range. Rewards aiming: anything off the line is missed.",
+      "handling": {
+        "baseDamage": 20,
+        "attackSpeed": 1.3,
+        "moveSpeedMult": 1.0,
+        "moveWhileAttacking": true,
+        "hitstopMs": 35,
+        "knockback": 26,
+        "cameraShake": 0
+      },
+      "basic": {
+        "pattern": "combo",
+        "comboResetSec": 0.8,
+        "steps": [
+          {
+            "shape": "line",
+            "range": 135,
+            "width": 24,
+            "dmgMult": 1.0,
+            "lunge": 12,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "line",
+            "range": 135,
+            "width": 24,
+            "dmgMult": 1.0,
+            "lunge": 12,
+            "timeMult": 0.8
+          },
+          {
+            "shape": "line",
+            "range": 155,
+            "width": 30,
+            "dmgMult": 1.4,
+            "lunge": 24,
+            "timeMult": 1.2
+          }
+        ]
+      },
+      "skill": {
+        "id": "hurled_spear",
+        "name": "Hurled Spear",
+        "cost": 22,
+        "cooldown": 3.5,
+        "mechanic": "volley",
+        "params": {
+          "count": 1,
+          "spreadDeg": 0,
+          "speed": 950,
+          "pierce": 99,
+          "dmgMult": 3.0,
+          "size": 9,
+          "range": 700,
+          "color": "#e8d9b0"
+        },
+        "description": "Throw a spectral copy of the spear in a straight line. It passes through every enemy.",
+        "feel": "One heavy throw with a bright streak. Each enemy it passes through takes the full hit."
+      },
+      "icons": {
+        "myth-grade": [
+          5,
+          8,
+          22,
+          36,
+          50
+        ],
+        "basic": [
+          9,
+          23,
+          37,
+          51
+        ],
+        "common": [
+          6,
+          20,
+          34,
+          48
+        ],
+        "uncommon": [
+          17,
+          31,
+          45,
+          59
+        ],
+        "unique": [
+          15,
+          29,
+          43,
+          57
+        ],
+        "legendary": [
+          11,
+          25,
+          39,
+          53
+        ],
+        "god-slayer": [
+          19,
+          33,
+          47,
+          61
+        ]
+      }
+    },
+    "daggers": {
+      "displayName": "Daggers",
+      "sourceTypes": [
+        "Daggers"
+      ],
+      "nouns": [
+        "Twin Daggers",
+        "Stilettos",
+        "Kris Pair",
+        "Shivs"
+      ],
+      "classAffinity": [
+        "ranger"
+      ],
+      "feel": "Very fast and very short. Four-hit flurry; you keep full speed while attacking. Stay in close and keep moving.",
+      "handling": {
+        "baseDamage": 10,
+        "attackSpeed": 2.4,
+        "moveSpeedMult": 1.1,
+        "moveWhileAttacking": true,
+        "hitstopMs": 15,
+        "knockback": 8,
+        "cameraShake": 0
+      },
+      "basic": {
+        "pattern": "combo",
+        "comboResetSec": 0.6,
+        "steps": [
+          {
+            "shape": "arc",
+            "range": 52,
+            "arcDeg": 70,
+            "dmgMult": 1.0,
+            "lunge": 6,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "arc",
+            "range": 52,
+            "arcDeg": 70,
+            "dmgMult": 1.0,
+            "lunge": 6,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "arc",
+            "range": 52,
+            "arcDeg": 70,
+            "dmgMult": 1.0,
+            "lunge": 6,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "arc",
+            "range": 60,
+            "arcDeg": 100,
+            "dmgMult": 1.8,
+            "lunge": 14,
+            "timeMult": 1.4
+          }
+        ]
+      },
+      "skill": {
+        "id": "shadowstep_flurry",
+        "name": "Shadowstep Flurry",
+        "cost": 26,
+        "cooldown": 4.5,
+        "mechanic": "blink_strike",
+        "params": {
+          "range": 360,
+          "hits": 5,
+          "dmgMult": 0.9,
+          "iFrames": 0.5
+        },
+        "description": "Teleport to the enemy nearest the cursor and stab it five times.",
+        "feel": "An instant blink and a burst of small numbers. You can't be hit while it plays."
+      },
+      "icons": {
+        "uncommon": [
+          2,
+          16,
+          30,
+          44,
+          58
+        ],
+        "basic": [
+          8,
+          22,
+          36,
+          50
+        ],
+        "common": [
+          19,
+          33,
+          47,
+          61
+        ],
+        "unique": [
+          14,
+          28,
+          42,
+          56
+        ],
+        "legendary": [
+          10,
+          24,
+          38,
+          52
+        ],
+        "myth-grade": [
+          7,
+          21,
+          35,
+          49
+        ],
+        "god-slayer": [
+          18,
+          32,
+          46,
+          60
+        ]
+      }
+    },
+    "claws": {
+      "displayName": "Claws",
+      "sourceTypes": [
+        "Claws",
+        "Knuckles / Claws"
+      ],
+      "nouns": [
+        "Claws",
+        "Talons",
+        "Rending Hooks",
+        "Fangblades"
+      ],
+      "classAffinity": [
+        "ranger"
+      ],
+      "feel": "Savage and fast. Every hit heals you a little, so staying aggressive keeps you alive.",
+      "handling": {
+        "baseDamage": 11,
+        "attackSpeed": 2.2,
+        "moveSpeedMult": 1.08,
+        "moveWhileAttacking": true,
+        "hitstopMs": 20,
+        "knockback": 10,
+        "cameraShake": 0,
+        "innateLeechPct": 3
+      },
+      "basic": {
+        "pattern": "combo",
+        "comboResetSec": 0.6,
+        "steps": [
+          {
+            "shape": "arc",
+            "range": 58,
+            "arcDeg": 90,
+            "dmgMult": 1.0,
+            "lunge": 8,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "arc",
+            "range": 58,
+            "arcDeg": 90,
+            "dmgMult": 1.0,
+            "lunge": 8,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "arc",
+            "range": 64,
+            "arcDeg": 130,
+            "dmgMult": 1.5,
+            "lunge": 16,
+            "timeMult": 1.3
+          }
+        ]
+      },
+      "skill": {
+        "id": "blood_frenzy",
+        "name": "Blood Frenzy",
+        "cost": 25,
+        "cooldown": 9.0,
+        "mechanic": "frenzy",
+        "params": {
+          "duration": 5.0,
+          "aspdMult": 1.5,
+          "leechPct": 8,
+          "moveMult": 1.1
+        },
+        "description": "Go berserk: +50% attack speed, +10% move speed and 8% extra life steal for 5 seconds.",
+        "feel": "Red aura around the player and faster swing animations. Most effective during a fight."
+      },
+      "icons": {
+        "basic": [
+          1,
+          18,
+          32,
+          46,
+          60
+        ],
+        "common": [
+          2,
+          15,
+          29,
+          43,
+          57
+        ],
+        "unique": [
+          3,
+          10,
+          24,
+          38,
+          52
+        ],
+        "myth-grade": [
+          3,
+          17,
+          31,
+          45,
+          59
+        ],
+        "uncommon": [
+          12,
+          26,
+          40,
+          54
+        ],
+        "legendary": [
+          6,
+          20,
+          34,
+          48
+        ],
+        "god-slayer": [
+          14,
+          28,
+          42,
+          56
+        ]
+      }
+    },
+    "gauntlets": {
+      "displayName": "Gauntlets",
+      "sourceTypes": [
+        "Gauntlets",
+        "Gauntlets / Artifact"
+      ],
+      "nouns": [
+        "Gauntlets",
+        "Fists",
+        "Knuckledusters",
+        "Ironhands"
+      ],
+      "classAffinity": [
+        "paladin"
+      ],
+      "feel": "Close-range jabs that build to a ground-pound shockwave on the third hit. You can walk while punching.",
+      "handling": {
+        "baseDamage": 13,
+        "attackSpeed": 2.0,
+        "moveSpeedMult": 1.05,
+        "moveWhileAttacking": true,
+        "hitstopMs": 30,
+        "knockback": 18,
+        "cameraShake": 0
+      },
+      "basic": {
+        "pattern": "combo",
+        "comboResetSec": 0.7,
+        "steps": [
+          {
+            "shape": "arc",
+            "range": 50,
+            "arcDeg": 70,
+            "dmgMult": 1.0,
+            "lunge": 10,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "arc",
+            "range": 50,
+            "arcDeg": 70,
+            "dmgMult": 1.0,
+            "lunge": 10,
+            "timeMult": 1.0
+          },
+          {
+            "shape": "circle",
+            "range": 95,
+            "dmgMult": 1.6,
+            "lunge": 0,
+            "timeMult": 1.5
+          }
+        ]
+      },
+      "skill": {
+        "id": "earthbreaker",
+        "name": "Earthbreaker",
+        "cost": 28,
+        "cooldown": 5.0,
+        "mechanic": "nova",
+        "params": {
+          "radius": 170,
+          "dmgMult": 2.4,
+          "knockback": 90
+        },
+        "description": "Punch the ground and send out a shockwave that blasts every nearby enemy away.",
+        "feel": "An expanding ring, big knockback and a strong shake. Use it to get out of a crowd."
+      },
+      "icons": {
+        "basic": [
+          0,
+          17,
+          31,
+          45,
+          59
+        ],
+        "uncommon": [
+          0,
+          11,
+          25,
+          39,
+          53
+        ],
+        "legendary": [
+          0,
+          1,
+          19,
+          33,
+          47,
+          61
+        ],
+        "god-slayer": [
+          1,
+          13,
+          27,
+          41,
+          55
+        ],
+        "common": [
+          14,
+          28,
+          42,
+          56
+        ],
+        "unique": [
+          9,
+          23,
+          37,
+          51
+        ],
+        "myth-grade": [
+          16,
+          30,
+          44,
+          58
+        ]
+      }
+    },
+    "cleaver": {
+      "displayName": "Cleaver",
+      "sourceTypes": [
+        "Heavy Ruler"
+      ],
+      "nouns": [
+        "Cleaver",
+        "Slab Blade",
+        "Iron Slab",
+        "Butcher's Edge"
+      ],
+      "classAffinity": [
+        "paladin"
+      ],
+      "feel": "The heaviest weapon. Very slow, enormous damage, sends enemies flying. Commit to every swing.",
+      "handling": {
+        "baseDamage": 44,
+        "attackSpeed": 0.65,
+        "moveSpeedMult": 0.85,
+        "moveWhileAttacking": false,
+        "hitstopMs": 100,
+        "knockback": 80,
+        "cameraShake": 6
+      },
+      "basic": {
+        "pattern": "combo",
+        "comboResetSec": 1.3,
+        "steps": [
+          {
+            "shape": "arc",
+            "range": 100,
+            "arcDeg": 130,
+            "dmgMult": 1.0,
+            "lunge": 10,
+            "timeMult": 1.0
+          }
+        ]
+      },
+      "skill": {
+        "id": "fissure_strike",
+        "name": "Fissure Strike",
+        "cost": 30,
+        "cooldown": 5.5,
+        "mechanic": "piercing_shot",
+        "params": {
+          "length": 380,
+          "width": 60,
+          "dmgMult": 2.8,
+          "delay": 0.15,
+          "color": "#ff9a3c"
+        },
+        "description": "Slam the slab into the ground and split the earth in a straight line toward the cursor.",
+        "feel": "A short delay, then an orange crack bursts along the line. Heavy shake."
+      },
+      "icons": {
+        "myth-grade": [
+          4,
+          18,
+          32,
+          46,
+          60
+        ],
+        "basic": [
+          19,
+          33,
+          47,
+          61
+        ],
+        "common": [
+          16,
+          30,
+          44,
+          58
+        ],
+        "uncommon": [
+          13,
+          27,
+          41,
+          55
+        ],
+        "unique": [
+          11,
+          25,
+          39,
+          53
+        ],
+        "legendary": [
+          7,
+          21,
+          35,
+          49
+        ],
+        "god-slayer": [
+          15,
+          29,
+          43,
+          57
+        ]
+      }
+    },
+    "bow": {
+      "displayName": "Bow",
+      "sourceTypes": [
+        "Bow"
+      ],
+      "nouns": [
+        "Longbow",
+        "Recurve",
+        "Warbow",
+        "Shortbow"
+      ],
+      "classAffinity": [
+        "ranger"
+      ],
+      "feel": "Fast, accurate arrows at long range. Each arrow passes through one enemy. Keep your distance.",
+      "handling": {
+        "baseDamage": 15,
+        "attackSpeed": 1.5,
+        "moveSpeedMult": 1.0,
+        "moveWhileAttacking": true,
+        "hitstopMs": 0,
+        "knockback": 10,
+        "cameraShake": 0
+      },
+      "basic": {
+        "pattern": "projectile",
+        "range": 540,
+        "projectile": {
+          "speed": 760,
+          "count": 1,
+          "spreadDeg": 0,
+          "pierce": 1,
+          "homing": 0,
+          "aoeRadius": 0,
+          "size": 5,
+          "color": "#d8c79a",
+          "style": "arrow"
+        }
+      },
+      "skill": {
+        "id": "volley",
+        "name": "Volley",
+        "cost": 26,
+        "cooldown": 3.0,
+        "mechanic": "volley",
+        "params": {
+          "count": 7,
+          "spreadDeg": 50,
+          "speed": 820,
+          "pierce": 1,
+          "dmgMult": 1.1,
+          "size": 5,
+          "range": 560,
+          "color": "#ffe08a"
+        },
+        "description": "Loose seven arrows in a wide fan.",
+        "feel": "One sharp release. Best on groups at medium range."
+      },
+      "icons": {
+        "basic": [
+          5,
+          13,
+          27,
+          41,
+          55
+        ],
+        "common": [
+          4,
+          10,
+          24,
+          38,
+          52
+        ],
+        "legendary": [
+          5,
+          15,
+          29,
+          43,
+          57
+        ],
+        "uncommon": [
+          7,
+          21,
+          35,
+          49
+        ],
+        "unique": [
+          19,
+          33,
+          47,
+          61
+        ],
+        "myth-grade": [
+          12,
+          26,
+          40,
+          54
+        ],
+        "god-slayer": [
+          9,
+          23,
+          37,
+          51
+        ]
+      }
+    },
+    "crossbow": {
+      "displayName": "Crossbow",
+      "sourceTypes": [
+        "Crossbow"
+      ],
+      "nouns": [
+        "Crossbow",
+        "Arbalest",
+        "Repeater",
+        "Heavy Crossbow"
+      ],
+      "classAffinity": [
+        "ranger"
+      ],
+      "feel": "Slow to reload, but each heavy bolt hits hard and passes through two enemies.",
+      "handling": {
+        "baseDamage": 32,
+        "attackSpeed": 0.8,
+        "moveSpeedMult": 0.95,
+        "moveWhileAttacking": true,
+        "hitstopMs": 30,
+        "knockback": 30,
+        "cameraShake": 1
+      },
+      "basic": {
+        "pattern": "projectile",
+        "range": 600,
+        "projectile": {
+          "speed": 980,
+          "count": 1,
+          "spreadDeg": 0,
+          "pierce": 2,
+          "homing": 0,
+          "aoeRadius": 0,
+          "size": 6,
+          "color": "#c9b38a",
+          "style": "bolt"
+        }
+      },
+      "skill": {
+        "id": "ballista_bolt",
+        "name": "Ballista Bolt",
+        "cost": 30,
+        "cooldown": 5.0,
+        "mechanic": "piercing_shot",
+        "params": {
+          "length": 800,
+          "width": 40,
+          "dmgMult": 3.2,
+          "delay": 0.35,
+          "color": "#ffd27a"
+        },
+        "description": "Brace for a moment, then fire a bolt that hits everything in a long line.",
+        "feel": "Aim line shows during the brace. Then a flash and a strong shake."
+      },
+      "icons": {
+        "common": [
+          1,
+          11,
+          25,
+          39,
+          53
+        ],
+        "basic": [
+          14,
+          28,
+          42,
+          56
+        ],
+        "uncommon": [
+          8,
+          22,
+          36,
+          50
+        ],
+        "unique": [
+          20,
+          34,
+          48
+        ],
+        "legendary": [
+          16,
+          30,
+          44,
+          58
+        ],
+        "myth-grade": [
+          13,
+          27,
+          41,
+          55
+        ],
+        "god-slayer": [
+          10,
+          24,
+          38,
+          52
+        ]
+      }
+    },
+    "firearm": {
+      "displayName": "Hand Cannon",
+      "sourceTypes": [
+        "Firearm"
+      ],
+      "nouns": [
+        "Hand Cannon",
+        "Blunderbuss",
+        "Flintlock",
+        "Dragon Pistol"
+      ],
+      "classAffinity": [
+        "ranger"
+      ],
+      "feel": "Loud and punchy. Fast single shots with a little recoil that pushes you back.",
+      "handling": {
+        "baseDamage": 26,
+        "attackSpeed": 0.9,
+        "moveSpeedMult": 1.0,
+        "moveWhileAttacking": true,
+        "hitstopMs": 25,
+        "knockback": 24,
+        "cameraShake": 2,
+        "recoil": 14
+      },
+      "basic": {
+        "pattern": "projectile",
+        "range": 460,
+        "projectile": {
+          "speed": 1300,
+          "count": 1,
+          "spreadDeg": 3,
+          "pierce": 0,
+          "homing": 0,
+          "aoeRadius": 0,
+          "size": 4,
+          "color": "#fff2c0",
+          "style": "bullet"
+        }
+      },
+      "skill": {
+        "id": "scattershot",
+        "name": "Scattershot",
+        "cost": 26,
+        "cooldown": 3.5,
+        "mechanic": "volley",
+        "params": {
+          "count": 9,
+          "spreadDeg": 40,
+          "speed": 1100,
+          "pierce": 0,
+          "dmgMult": 0.9,
+          "size": 4,
+          "range": 260,
+          "color": "#ffcf70",
+          "recoil": 60
+        },
+        "description": "Fire a short-range blast of shot that knocks you backwards.",
+        "feel": "Point-blank burst. The recoil can double as a quick escape."
+      },
+      "icons": {
+        "basic": [
+          3,
+          15,
+          29,
+          43,
+          57
+        ],
+        "unique": [
+          1,
+          7,
+          21,
+          35,
+          49
+        ],
+        "common": [
+          12,
+          26,
+          40,
+          54
+        ],
+        "uncommon": [
+          9,
+          23,
+          37,
+          51
+        ],
+        "legendary": [
+          17,
+          31,
+          45,
+          59
+        ],
+        "myth-grade": [
+          14,
+          28,
+          42,
+          56
+        ],
+        "god-slayer": [
+          11,
+          25,
+          39,
+          53
+        ]
+      }
+    },
+    "wand": {
+      "displayName": "Wand",
+      "sourceTypes": [
+        "Wand",
+        "Catalyst / Fan",
+        "Ring / Catalyst"
+      ],
+      "nouns": [
+        "Wand",
+        "Rod",
+        "Focus",
+        "Spellstick"
+      ],
+      "classAffinity": [
+        "sorceress"
+      ],
+      "feel": "Rapid magic bolts that curve toward the nearest enemy. Low damage per hit, but you rarely miss.",
+      "handling": {
+        "baseDamage": 11,
+        "attackSpeed": 2.0,
+        "moveSpeedMult": 1.05,
+        "moveWhileAttacking": true,
+        "hitstopMs": 0,
+        "knockback": 6,
+        "cameraShake": 0
+      },
+      "basic": {
+        "pattern": "projectile",
+        "range": 480,
+        "projectile": {
+          "speed": 560,
+          "count": 1,
+          "spreadDeg": 6,
+          "pierce": 0,
+          "homing": 6,
+          "aoeRadius": 0,
+          "size": 5,
+          "color": "#b98cff",
+          "style": "orb"
+        }
+      },
+      "skill": {
+        "id": "chain_lightning",
+        "name": "Chain Lightning",
+        "cost": 30,
+        "cooldown": 2.5,
+        "mechanic": "chain",
+        "params": {
+          "jumps": 6,
+          "range": 260,
+          "falloff": 0.82,
+          "dmgMult": 2.4
+        },
+        "description": "Lightning hits the enemy nearest the cursor, then jumps to up to five more, getting weaker each jump.",
+        "feel": "Bright, jagged and instant. Clears groups that are bunched up."
+      },
+      "icons": {
+        "basic": [
+          2,
+          12,
+          26,
+          40,
+          54
+        ],
+        "common": [
+          5,
+          9,
+          23,
+          37,
+          51
+        ],
+        "unique": [
+          4,
+          18,
+          32,
+          46,
+          60
+        ],
+        "uncommon": [
+          6,
+          20,
+          34,
+          48
+        ],
+        "legendary": [
+          14,
+          28,
+          42,
+          56
+        ],
+        "myth-grade": [
+          11,
+          25,
+          39,
+          53
+        ],
+        "god-slayer": [
+          8,
+          22,
+          36,
+          50
+        ]
+      }
+    },
+    "staff": {
+      "displayName": "Staff",
+      "sourceTypes": [
+        "Staff"
+      ],
+      "nouns": [
+        "Staff",
+        "Stave",
+        "Sceptre",
+        "Spire Rod"
+      ],
+      "classAffinity": [
+        "sorceress"
+      ],
+      "feel": "Slow, heavy orbs that explode on impact, damaging everything nearby. Lead your targets.",
+      "handling": {
+        "baseDamage": 24,
+        "attackSpeed": 0.9,
+        "moveSpeedMult": 0.95,
+        "moveWhileAttacking": true,
+        "hitstopMs": 20,
+        "knockback": 20,
+        "cameraShake": 1
+      },
+      "basic": {
+        "pattern": "projectile",
+        "range": 460,
+        "projectile": {
+          "speed": 420,
+          "count": 1,
+          "spreadDeg": 0,
+          "pierce": 0,
+          "homing": 0,
+          "aoeRadius": 70,
+          "size": 9,
+          "color": "#7cc6ff",
+          "style": "orb"
+        }
+      },
+      "skill": {
+        "id": "storm_call",
+        "name": "Storm Call",
+        "cost": 34,
+        "cooldown": 6.0,
+        "mechanic": "rain",
+        "params": {
+          "radius": 140,
+          "duration": 2.4,
+          "ticks": 8,
+          "dmgMult": 0.9,
+          "delay": 0.4,
+          "color": "#9fd4ff"
+        },
+        "description": "Call a storm over the cursor that strikes the area repeatedly.",
+        "feel": "A marked circle, then lightning keeps striking inside it. Use it to hold a doorway."
+      },
+      "icons": {
+        "common": [
+          0,
+          8,
+          22,
+          36,
+          50
+        ],
+        "unique": [
+          6,
+          17,
+          31,
+          45,
+          59
+        ],
+        "myth-grade": [
+          1,
+          2,
+          10,
+          24,
+          38,
+          52
+        ],
+        "basic": [
+          11,
+          25,
+          39,
+          53
+        ],
+        "uncommon": [
+          19,
+          33,
+          47,
+          61
+        ],
+        "legendary": [
+          13,
+          27,
+          41,
+          55
+        ],
+        "god-slayer": [
+          7,
+          21,
+          35,
+          49
+        ]
+      }
+    },
+    "artifact": {
+      "displayName": "Relic",
+      "sourceTypes": [
+        "Artifact",
+        "Artifact / Offhand",
+        "Artifact / Catalyst"
+      ],
+      "nouns": [
+        "Relic",
+        "Idol",
+        "Seal-Stone",
+        "Reliquary"
+      ],
+      "classAffinity": [
+        "sorceress"
+      ],
+      "feel": "Releases slow wisps that home in on enemies by themselves. Good for kiting.",
+      "handling": {
+        "baseDamage": 9,
+        "attackSpeed": 1.8,
+        "moveSpeedMult": 1.05,
+        "moveWhileAttacking": true,
+        "hitstopMs": 0,
+        "knockback": 4,
+        "cameraShake": 0
+      },
+      "basic": {
+        "pattern": "projectile",
+        "range": 520,
+        "projectile": {
+          "speed": 330,
+          "count": 2,
+          "spreadDeg": 40,
+          "pierce": 0,
+          "homing": 9,
+          "aoeRadius": 0,
+          "size": 6,
+          "color": "#ffd166",
+          "style": "wisp"
+        }
+      },
+      "skill": {
+        "id": "warding_orbs",
+        "name": "Warding Orbs",
+        "cost": 30,
+        "cooldown": 8.0,
+        "mechanic": "orbit",
+        "params": {
+          "count": 4,
+          "radius": 90,
+          "duration": 6.0,
+          "dmgMult": 0.8,
+          "hitInterval": 0.4,
+          "spinSpeed": 3.2
+        },
+        "description": "Four orbs circle you for six seconds, hitting any enemy they pass through.",
+        "feel": "Gold orbs on a steady orbit. A passive shield you can walk into crowds with."
+      },
+      "icons": {
+        "unique": [
+          2,
+          8,
+          22,
+          36,
+          50
+        ],
+        "god-slayer": [
+          2,
+          12,
+          26,
+          40,
+          54
+        ],
+        "basic": [
+          16,
+          30,
+          44,
+          58
+        ],
+        "common": [
+          13,
+          27,
+          41,
+          55
+        ],
+        "uncommon": [
+          10,
+          24,
+          38,
+          52
+        ],
+        "legendary": [
+          18,
+          32,
+          46,
+          60
+        ],
+        "myth-grade": [
+          15,
+          29,
+          43,
+          57
+        ]
+      }
+    }
+  }
+}

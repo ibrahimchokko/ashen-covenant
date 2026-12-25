@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Ashen Covenant • The Living Roll</title>
+<style>
+@page{size:800px 1080px;margin:0}*{box-sizing:border-box}body{margin:0;background:#080b10;color:#ebe3d7;font:17px/1.48 'Segoe UI',sans-serif}section{margin:auto;width:800px;height:1080px;break-after:page;padding:55px 57px;position:relative;background:radial-gradient(ellipse at 86% 20%,#333338,transparent 60%),#14171e;overflow:hidden}section:last-child{break-after:auto}header,footer,small{font:600 13px 'Segoe UI';letter-spacing:2px;text-transform:uppercase;color:#dfba7c}header,footer{display:flex;justify-content:space-between;border-bottom:1px solid #886d45;padding-bottom:12px}footer{position:absolute;bottom:36px;left:57px;right:57px;border:0;border-top:1px solid #886d45;padding:13px 0 0}h1,h2,h3,blockquote{font:normal 49px/1.07 Georgia;color:#ffe0a5;margin:26px 0 16px}h1{font-size:72px;letter-spacing:-3px}h3{font-size:26px;margin-top:22px;margin-bottom:9px}p{margin:8px 0 15px}blockquote{font:italic 27px/1.33 Georgia;color:#fff1d9;border-left:2px solid #b89558;padding-left:20px}b,strong{color:#f6ce8d}.right{float:right;object-fit:contain;margin:5px 0 12px 22px}.left{float:left;object-fit:contain;margin:0 20px 10px 0}.bar{clear:both;border-top:1px solid #715e48;padding-top:19px;margin-top:22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}aside{background:#090d1488;padding:18px 21px;border-left:3px solid #a9664b;margin-top:20px}td,th{text-align:left;border-bottom:1px solid #504635;padding:10px 7px}th{color:#e7c182}table{width:100%;border-collapse:collapse;font-size:15px}em{color:#a9cdd3} .map{display:flex;align-items:center;gap:20px}.map img{width:355px}.map p{font-size:15px}.note{font-size:15px;color:#c6c4bd} @media screen{section{margin-bottom:16px}}
+section:not(:nth-of-type(2)){font-size:16px;line-height:1.4}section:first-of-type .bar{padding:0;margin:12px 0}section:first-of-type img{height:392px;width:230px}section:nth-of-type(3) img{height:295px;width:210px}section:last-of-type td,section:last-of-type th{padding:6px}section:last-of-type .note{line-height:1.34}section:last-of-type p{margin:7px 0 9px}section:last-of-type h3{margin-top:14px}</style>
+<section><header>Game design document <span>Five Seals of the Abyss</span></header>
+<h1>Ashen Covenant</h1><small>Single-player action RPG &nbsp; / &nbsp; Campaign & systems</small>
+<img class=right width=275 height=493 src="../assets/characters/cut/paladin_m.png">
+<blockquote>The bell tolls once for every soldier who died tonight. You count the bodies. There’s one toll left.</blockquote>
+<h3>Who is the hero?</h3>
+<p>You are the thirteenth name on a list of twelve dead soldiers. Choose one of twelve classes and give that name a face. Five hundred years after the Iron Choir locked the Abyssal Gate, the First Seal breaks. Your former commander rises from his grave and orders you back to your post.</p>
+<h3>What is the quest?</h3>
+<p>Find out who promised your life to the Gate. Cross five failing seals, free the people holding them shut and defeat Xalath before it erases the valley from time.</p>
+<div class=bar></div>
+<h3>What stands in your way?</h3>
+<p>Hungry packs, a commander bound to his last order, a priestess who can prove her cruelty saves lives, and a machine that can predict your choices. The last enemy knows a version of you who already surrendered.</p>
+<aside><b>Campaign status</b> &nbsp; Acts I and II are playable. The journal adds the death roll to the original five-act outline. The backstory, new dialogue, motives, later scenes and ending are proposed story material.</aside>
+<footer>Story & identity <span>01 / 05</span></footer></section>
+<section><header>Campaign atlas <span>From the center outward</span></header>
+<h2>The five living seals</h2>
+<div class=map><img src="../assets/world/world_ring.svg"><div>
+<p><b>I &nbsp; Ashfall Outpost · 1–12</b><br>Four beacons guide you to the Broken Gate.</p>
+<p><b>II &nbsp; Sunken Ossuary · 13–25</b><br>The stairs beneath the Cathedral of Iron descend into a flooded nave.</p>
+<p><b>III &nbsp; Shattered Conclave · 26–38</b><br>Brass bridges climb through ruined towers.</p>
+<p><b>IV &nbsp; Brimstone Breach · 39–52</b><br>Obsidian bastions guard a river of slag.</p>
+<p><b>V &nbsp; Pale Horizon · 53–70</b><br>Broken islands orbit three void rifts.</p></div></div>
+<p class=note>Campaign level targets guide future tuning. The prototype lets heroes enter the Ossuary directly after Act I. The rings show progression, with distance and terrain simplified.</p>
+<h3 class=bar>World rules</h3>
+<p><b>1 &nbsp; A seal needs a witness.</b> A living person must remember who made the promise. A name on the roll gives the Choir a claim on that person’s final breath. The Choir has quietly begun writing names before people die.</p>
+<p><b>2 &nbsp; The dead repeat their last duty.</b> Malakor will defend a gate even against the people he died protecting. Breaking a binding releases the memory. It cannot resurrect its owner.</p>
+<p><b>3 &nbsp; Time needs agreement.</b> Xalath can change an event that only one witness remembers. Two independent memories anchor it. This is why the martyrs are kept in separate crypts and why the final victory needs allies.</p>
+<p><b>4 &nbsp; A waypoint remembers a living traveler.</b> Falling returns you to an attuned refuge or checkpoint. The story treats this as a second chance before the last breath, so the dead stay dead.</p>
+<footer>Geography & laws <span>02 / 05</span></footer></section>
+<section><header>Playable route <span>Story treatment</span></header>
+<h2>The last order</h2>
+<img class=right width=225 height=315 src="../assets/characters/cut/boss_warden_malakor.png">
+<small>I &nbsp; / &nbsp; The Ashfall Outpost</small>
+<p>Follow the paved road east from Ashfall Refuge. Defeat 25 enemies to relight four border beacons. At the last fire, a smith is trapped behind a wall of anvils. Oswin recognizes the hand that wrote your name. It belongs to Malakor.</p>
+<p>Rescue Oswin and choose what he should do with the cracked seal-stone. Temper your weapon for <b>25% more damage</b>, carry the curse for <b>5% life steal</b>, or take <b>20% attack speed and three potions</b>. The blessing expires after Act I.</p>
+<p>At the Broken Gate, evade Malakor’s hammer and survive his raised garrison. As he falls, the commander salutes you. He was the one who crossed your name out. Someone else traced over it.</p>
+<div class=bar></div>
+<img class=left width=225 height=330 src="../assets/characters/cut/boss_matriarch_vespera.png">
+<small>II &nbsp; / &nbsp; The Sunken Ossuary</small>
+<p>Follow the sound of a pen scratching beneath the Cathedral of Iron. The Crimson Choir drains three martyrs into blood fonts. Each broken font silences a heartbeat above you. For a moment the rain falls upward.</p>
+<p>Break all three fonts. Defeat 15 foes in the Martyr Crypt and face High Matriarch Vespera. Keep moving through the blood pulses and thin the skeletons before they surround you.</p>
+<p>Vespera copied your name from a roll dated tomorrow. She holds out a brass dial. It shows a valley full of children turned to ash. “I asked for one life. Tell me which of theirs you would trade for it.”</p>
+<aside><b>At the eastern lanterns</b> &nbsp; The playable chapter ends here. In the proposed transition the dial ticks backward, revealing the Conclave’s mark engraved beneath the glass.</aside>
+<footer>Malakor & Vespera <span>03 / 05</span></footer></section><section><header>Proposed campaign <span>Endgame spoilers</span></header>
+<h2>Tomorrow’s handwriting</h2>
+<small>III &nbsp; / &nbsp; The Shattered Conclave</small>
+<p>Archon Thael ordered the golems to purge every village marked in a prophecy. Harvest <b>four Arcane Cores</b> and place them in the Astral Astrolabe. Each core projects a different hour of the same day. Order the shadows from sunrise to dusk. A wrong placement wakes one construct and leaves the correct cores lit.</p>
+<p>Defeat Thael, the Clockwork Sovereign. Turn the Astrolabe toward Ashfall. In every future that the machine shows, you sign the roll yourself. The machine cannot show the moment when you decide.</p>
+<h3>IV &nbsp; / &nbsp; The Brimstone Breach</h3>
+<p>Slay <b>40 Abyssal Legion vanguard</b> at the magma bridge. To free the siege chains, strike the cool link on each side while its opposite glows. A mistimed strike vents steam along a marked lane. Safe alcoves make the rhythm visible before the crossing.</p>
+<p>Vorath, Brimstone Warlord, melts the names of the dead into links for the Gate. Defeat him and find the original contract inside the last link. The witnesses volunteered for one night. The Iron Choir struck out the date.</p>
+<h3>V &nbsp; / &nbsp; The Pale Horizon</h3>
+<p>Cleanse <b>three Void Rifts</b>. Match each reality anchor to two memories of the same event. Oswin remembers the sound of a hammer, the garrison remembers a salute, and both remember the bell between them. A shared detail fixes the event in time.</p>
+<p>Xalath the Unsealed offers you its pen. Sign and the valley lives for one more night. The version of you who signed yesterday begs you to stop. Call the witnesses together, interrupt the rewriting cast at each restored anchor and defeat Xalath before the last toll.</p>
+<blockquote>“Present.” This time, when Oswin reads the roll, every name answers.</blockquote>
+<p>The villages take turns keeping watch. The first shift ends at dawn. You go home and sleep through the bell.</p>
+<footer>Thael, Vorath & Xalath <span>04 / 05</span></footer></section>
+<section><header>Player systems <span>Current build</span></header>
+<h2>The living roll</h2>
+<p>Choose a class, explore, fight, collect equipment and return to safety to refine your build. Fourteen weapon families and eight rarities support different approaches. Pair class spells with weapon skills, socket modifiers and choose a second class at level four.</p>
+<p><b>Controls</b> &nbsp; Click to move or select WASD in Controls. Aim before evading. Use X to swap sets, I for inventory, and J for the journal. Bindings can change with movement mode. Stay clear of marked attacks and break sight lines behind solid cover.</p>
+<h3>Earn once, wear five</h3>
+<p>Star a goal to show progress on the HUD. The first threshold awards a permanent achievement bonus. Each listed milestone grants a title rank automatically. Multiply the worn bonus by rank. Removing a title keeps all ranks in that hero’s library.</p>
+<table><tr><th>Title</th><th>Goal & ranks</th><th>Permanent</th><th>Worn per rank</th></tr>
+<tr><td>Lantern Bearer</td><td>Foes 5 / 25 / 50</td><td>2 armor</td><td>1% damage</td></tr>
+<tr><td>Spellwright</td><td>Skills 3 / 15 / 40</td><td>0.5% crit</td><td>1% attack speed</td></tr>
+<tr><td>Dust Dancer</td><td>Evades 3 / 12 / 30</td><td>1 armor</td><td>1% movement</td></tr>
+<tr><td>Iron Hand</td><td>Basics 8 / 30 / 80</td><td>0.5% crit</td><td>1% damage</td></tr>
+<tr><td>Red Hunter</td><td>Elites 1 / 3 / 6</td><td>2 armor</td><td>0.3% life steal</td></tr>
+<tr><td>Bell Breaker</td><td>Bosses 1 / 2</td><td>1% crit</td><td>2% damage</td></tr>
+<tr><td>Vein Keeper</td><td>Fonts 1 / 2 / 3</td><td>2 armor</td><td>1% attack speed</td></tr>
+<tr><td>Name Keeper</td><td>Bell puzzle 1</td><td>1 armor</td><td>2% movement</td></tr></table>
+<p class=note>Combat actions count near a visible foe. The journal’s optional bell puzzle asks who answers between the living and the dead. Oswin’s hammer gives him away. Retry freely.</p>
+<h3>How the opposition adapts</h3>
+<p class=note>After six actions, a pattern covering at least 60% of the last twelve triggers a response. Repeated skills speed pursuit by 12%. Basic attacks invite flanking. Evades prompt ranged foes to aim ahead. Change tactics to reset the advantage. Boss attack patterns remain scripted.</p>
+<p class=note>Regular enemies gain 9% base health and 6% base damage per level after one. Gear and worn ranks add up to 24% health and 9.6% damage at spawn. Bosses can receive an extra 18 health percentage points and 7.2 damage points above their level thresholds. These are initial tuning values.</p>
+<footer>Goals, rewards & combat <span>05 / 05</span></footer></section></html>
+
+

@@ -1,0 +1,1468 @@
+{
+  "version": "1.0.0",
+  "coordinateSystem": "Zone-local pixels, origin top left",
+  "regions": [
+    {
+      "id": "act_1_ashfall",
+      "name": "Act I: The Ashfall Outpost",
+      "levelRange": [
+        1,
+        12
+      ],
+      "factions": [
+        "risen_ossuary",
+        "rotwood_pack"
+      ],
+      "bossId": "boss_warden_malakor",
+      "zones": [
+        {
+          "id": "act_1_ashfall_refuge",
+          "name": "Ashfall Refuge",
+          "biome": "Sheltered border ruins",
+          "layout": "hub town",
+          "size": [
+            1800,
+            1400
+          ],
+          "levelRange": [
+            1,
+            3
+          ],
+          "waypoint": [
+            270,
+            700
+          ],
+          "hubPosition": [
+            432,
+            700
+          ],
+          "landmarks": [
+            {
+              "id": "act_1_ashfall_refuge_arrival",
+              "pos": [
+                270,
+                700
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_1_ashfall_refuge_landmark",
+              "pos": [
+                1296,
+                560
+              ],
+              "name": "Shelter Hearth"
+            }
+          ],
+          "enemyIds": [],
+          "hazards": [],
+          "sideAreas": [],
+          "roadExit": [
+            1620,
+            700
+          ]
+        },
+        {
+          "id": "act_1_ashfall_road",
+          "name": "Ashfall Road",
+          "biome": "Mud road and watchtowers",
+          "layout": "winding road",
+          "size": [
+            3200,
+            2000
+          ],
+          "levelRange": [
+            3,
+            6
+          ],
+          "waypoint": [
+            480,
+            1000
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_1_ashfall_road_arrival",
+              "pos": [
+                480,
+                1000
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_1_ashfall_road_landmark",
+              "pos": [
+                2304,
+                800
+              ],
+              "name": "Watchfire Line"
+            }
+          ],
+          "enemyIds": [
+            "risen_skeleton",
+            "plague_ghoul",
+            "blight_wolf"
+          ],
+          "hazards": [
+            "Mud slows movement"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            2880,
+            1000
+          ],
+          "hazardRules": {
+            "description": "Mud slows movement",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_1_ashfall_vault",
+          "name": "Burned Pine Trench",
+          "biome": "Burned pine trenches",
+          "layout": "multi-level dungeon",
+          "size": [
+            2400,
+            1800
+          ],
+          "levelRange": [
+            6,
+            9
+          ],
+          "waypoint": [
+            360,
+            900
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_1_ashfall_vault_arrival",
+              "pos": [
+                360,
+                900
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_1_ashfall_vault_landmark",
+              "pos": [
+                1728,
+                720
+              ],
+              "name": "Pine Trench Shrine"
+            }
+          ],
+          "enemyIds": [
+            "risen_skeleton",
+            "plague_ghoul",
+            "blight_wolf",
+            "mire_arachnid"
+          ],
+          "hazards": [
+            "Mud slows movement"
+          ],
+          "sideAreas": [
+            {
+              "id": "act_1_ashfall_vault_shrine",
+              "name": "Pine Trench Shrine",
+              "entrance": [
+                1200,
+                360
+              ],
+              "optional": true,
+              "reward": "One chest on first completion",
+              "secret": true,
+              "layout": "Single chamber with a return entrance",
+              "size": [
+                900,
+                700
+              ]
+            }
+          ],
+          "roadExit": [
+            2160,
+            900
+          ],
+          "hazardRules": {
+            "description": "Mud slows movement",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_1_ashfall_court",
+          "name": "Broken Gate",
+          "biome": "Broken stone gate",
+          "layout": "open field",
+          "size": [
+            2000,
+            1600
+          ],
+          "levelRange": [
+            9,
+            12
+          ],
+          "waypoint": [
+            300,
+            800
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_1_ashfall_court_arrival",
+              "pos": [
+                300,
+                800
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_1_ashfall_court_landmark",
+              "pos": [
+                1440,
+                640
+              ],
+              "name": "Broken Gate"
+            }
+          ],
+          "enemyIds": [
+            "risen_skeleton",
+            "plague_ghoul",
+            "blight_wolf",
+            "mire_arachnid",
+            "thorn_stalker"
+          ],
+          "hazards": [
+            "Mud slows movement"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            1800,
+            800
+          ],
+          "hazardRules": {
+            "description": "Mud slows movement",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "a": "act_1_ashfall_refuge",
+          "b": "act_1_ashfall_road",
+          "kind": "road"
+        },
+        {
+          "a": "act_1_ashfall_road",
+          "b": "act_1_ashfall_vault",
+          "kind": "optional dungeon"
+        },
+        {
+          "a": "act_1_ashfall_road",
+          "b": "act_1_ashfall_court",
+          "kind": "road"
+        },
+        {
+          "a": "act_1_ashfall_refuge",
+          "b": "act_1_ashfall_court",
+          "kind": "shortcut",
+          "unlock": "boss_warden_malakor"
+        }
+      ],
+      "storyBeat": "Fight through the overrun watchtowers of Ashfall Outpost, rescue the last surviving smith, and put down the reanimated Garrison Commander Malakor at the Broken Gate.",
+      "nextAct": "act_2_ossuary"
+    },
+    {
+      "id": "act_2_ossuary",
+      "name": "Act II: The Sunken Ossuary",
+      "levelRange": [
+        13,
+        25
+      ],
+      "factions": [
+        "risen_ossuary",
+        "crimson_choir"
+      ],
+      "bossId": "boss_matriarch_vespera",
+      "zones": [
+        {
+          "id": "act_2_ossuary_refuge",
+          "name": "Nave Refuge",
+          "biome": "Dry marble landing",
+          "layout": "hub town",
+          "size": [
+            1800,
+            1400
+          ],
+          "levelRange": [
+            13,
+            16
+          ],
+          "waypoint": [
+            270,
+            700
+          ],
+          "hubPosition": [
+            432,
+            700
+          ],
+          "landmarks": [
+            {
+              "id": "act_2_ossuary_refuge_arrival",
+              "pos": [
+                270,
+                700
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_2_ossuary_refuge_landmark",
+              "pos": [
+                1296,
+                560
+              ],
+              "name": "Landing Hearth"
+            }
+          ],
+          "enemyIds": [],
+          "hazards": [],
+          "sideAreas": [],
+          "roadExit": [
+            1620,
+            700
+          ]
+        },
+        {
+          "id": "act_2_ossuary_road",
+          "name": "Sunken Nave",
+          "biome": "Flooded marble nave",
+          "layout": "winding road",
+          "size": [
+            3200,
+            2000
+          ],
+          "levelRange": [
+            16,
+            19
+          ],
+          "waypoint": [
+            480,
+            1000
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_2_ossuary_road_arrival",
+              "pos": [
+                480,
+                1000
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_2_ossuary_road_landmark",
+              "pos": [
+                2304,
+                800
+              ],
+              "name": "Blood Font Row"
+            }
+          ],
+          "enemyIds": [
+            "risen_skeleton",
+            "crypt_lich",
+            "bone_colossus"
+          ],
+          "hazards": [
+            "Shallow water slows movement"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            2880,
+            1000
+          ],
+          "hazardRules": {
+            "description": "Shallow water slows movement",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_2_ossuary_vault",
+          "name": "Martyr Crypt",
+          "biome": "Candlelit crypt",
+          "layout": "multi-level dungeon",
+          "size": [
+            2400,
+            1800
+          ],
+          "levelRange": [
+            19,
+            22
+          ],
+          "waypoint": [
+            360,
+            900
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_2_ossuary_vault_arrival",
+              "pos": [
+                360,
+                900
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_2_ossuary_vault_landmark",
+              "pos": [
+                1728,
+                720
+              ],
+              "name": "Candle Stair"
+            }
+          ],
+          "enemyIds": [
+            "risen_skeleton",
+            "crypt_lich",
+            "bone_colossus"
+          ],
+          "hazards": [
+            "Shallow water slows movement"
+          ],
+          "sideAreas": [
+            {
+              "id": "act_2_ossuary_vault_shrine",
+              "name": "Candle Stair",
+              "entrance": [
+                1200,
+                360
+              ],
+              "optional": true,
+              "reward": "One chest on first completion",
+              "secret": true,
+              "layout": "Single chamber with a return entrance",
+              "size": [
+                900,
+                700
+              ]
+            }
+          ],
+          "roadExit": [
+            2160,
+            900
+          ],
+          "hazardRules": {
+            "description": "Shallow water slows movement",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_2_ossuary_court",
+          "name": "Vein Sanctum",
+          "biome": "Blood altar chamber",
+          "layout": "open field",
+          "size": [
+            2000,
+            1600
+          ],
+          "levelRange": [
+            22,
+            25
+          ],
+          "waypoint": [
+            300,
+            800
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_2_ossuary_court_arrival",
+              "pos": [
+                300,
+                800
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_2_ossuary_court_landmark",
+              "pos": [
+                1440,
+                640
+              ],
+              "name": "Vespera Dais"
+            }
+          ],
+          "enemyIds": [
+            "risen_skeleton",
+            "crypt_lich",
+            "bone_colossus"
+          ],
+          "hazards": [
+            "Shallow water slows movement"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            1800,
+            800
+          ],
+          "hazardRules": {
+            "description": "Shallow water slows movement",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "a": "act_2_ossuary_refuge",
+          "b": "act_2_ossuary_road",
+          "kind": "road"
+        },
+        {
+          "a": "act_2_ossuary_road",
+          "b": "act_2_ossuary_vault",
+          "kind": "optional dungeon"
+        },
+        {
+          "a": "act_2_ossuary_road",
+          "b": "act_2_ossuary_court",
+          "kind": "road"
+        },
+        {
+          "a": "act_2_ossuary_refuge",
+          "b": "act_2_ossuary_court",
+          "kind": "shortcut",
+          "unlock": "boss_matriarch_vespera"
+        }
+      ],
+      "storyBeat": "Descend beneath the Cathedral of Iron where the Crimson Choir drains ancient martyrs to feed the Second Seal.",
+      "nextAct": "act_3_conclave"
+    },
+    {
+      "id": "act_3_conclave",
+      "name": "Act III: The Shattered Conclave",
+      "levelRange": [
+        26,
+        38
+      ],
+      "factions": [
+        "shattered_conclave",
+        "rotwood_pack"
+      ],
+      "bossId": "boss_archon_thael",
+      "zones": [
+        {
+          "id": "act_3_conclave_refuge",
+          "name": "Conclave Refuge",
+          "biome": "Sheltered spire court",
+          "layout": "hub town",
+          "size": [
+            1800,
+            1400
+          ],
+          "levelRange": [
+            26,
+            29
+          ],
+          "waypoint": [
+            270,
+            700
+          ],
+          "hubPosition": [
+            432,
+            700
+          ],
+          "landmarks": [
+            {
+              "id": "act_3_conclave_refuge_arrival",
+              "pos": [
+                270,
+                700
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_3_conclave_refuge_landmark",
+              "pos": [
+                1296,
+                560
+              ],
+              "name": "Court Hearth"
+            }
+          ],
+          "enemyIds": [],
+          "hazards": [],
+          "sideAreas": [],
+          "roadExit": [
+            1620,
+            700
+          ]
+        },
+        {
+          "id": "act_3_conclave_road",
+          "name": "Crooked Spire Road",
+          "biome": "Storm-torn bridges",
+          "layout": "winding road",
+          "size": [
+            3200,
+            2000
+          ],
+          "levelRange": [
+            29,
+            32
+          ],
+          "waypoint": [
+            480,
+            1000
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_3_conclave_road_arrival",
+              "pos": [
+                480,
+                1000
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_3_conclave_road_landmark",
+              "pos": [
+                2304,
+                800
+              ],
+              "name": "Crooked Spire"
+            }
+          ],
+          "enemyIds": [
+            "iron_sentinel",
+            "clockwork_reaper",
+            "obsidian_golem"
+          ],
+          "hazards": [
+            "Periodic bridge sparks"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            2880,
+            1000
+          ],
+          "hazardRules": {
+            "description": "Periodic bridge sparks",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_3_conclave_vault",
+          "name": "Brass Bridge Vault",
+          "biome": "Clockwork vault",
+          "layout": "multi-level dungeon",
+          "size": [
+            2400,
+            1800
+          ],
+          "levelRange": [
+            32,
+            35
+          ],
+          "waypoint": [
+            360,
+            900
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_3_conclave_vault_arrival",
+              "pos": [
+                360,
+                900
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_3_conclave_vault_landmark",
+              "pos": [
+                1728,
+                720
+              ],
+              "name": "Brass Bridge Shrine"
+            }
+          ],
+          "enemyIds": [
+            "iron_sentinel",
+            "clockwork_reaper",
+            "obsidian_golem"
+          ],
+          "hazards": [
+            "Periodic bridge sparks"
+          ],
+          "sideAreas": [
+            {
+              "id": "act_3_conclave_vault_shrine",
+              "name": "Brass Bridge Shrine",
+              "entrance": [
+                1200,
+                360
+              ],
+              "optional": true,
+              "reward": "One chest on first completion",
+              "secret": true,
+              "layout": "Single chamber with a return entrance",
+              "size": [
+                900,
+                700
+              ]
+            }
+          ],
+          "roadExit": [
+            2160,
+            900
+          ],
+          "hazardRules": {
+            "description": "Periodic bridge sparks",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_3_conclave_court",
+          "name": "Astral Tower",
+          "biome": "Crooked mage tower",
+          "layout": "open field",
+          "size": [
+            2000,
+            1600
+          ],
+          "levelRange": [
+            35,
+            38
+          ],
+          "waypoint": [
+            300,
+            800
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_3_conclave_court_arrival",
+              "pos": [
+                300,
+                800
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_3_conclave_court_landmark",
+              "pos": [
+                1440,
+                640
+              ],
+              "name": "Astral Tower"
+            }
+          ],
+          "enemyIds": [
+            "iron_sentinel",
+            "clockwork_reaper",
+            "obsidian_golem"
+          ],
+          "hazards": [
+            "Periodic bridge sparks"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            1800,
+            800
+          ],
+          "hazardRules": {
+            "description": "Periodic bridge sparks",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "a": "act_3_conclave_refuge",
+          "b": "act_3_conclave_road",
+          "kind": "road"
+        },
+        {
+          "a": "act_3_conclave_road",
+          "b": "act_3_conclave_vault",
+          "kind": "optional dungeon"
+        },
+        {
+          "a": "act_3_conclave_road",
+          "b": "act_3_conclave_court",
+          "kind": "road"
+        },
+        {
+          "a": "act_3_conclave_refuge",
+          "b": "act_3_conclave_court",
+          "kind": "shortcut",
+          "unlock": "boss_archon_thael"
+        }
+      ],
+      "storyBeat": "Ascend the crooked mage-towers of the Shattered Conclave to recover the Astral Astrolabe before rogue golems purge the valley.",
+      "nextAct": "act_4_brimstone"
+    },
+    {
+      "id": "act_4_brimstone",
+      "name": "Act IV: The Brimstone Breach",
+      "levelRange": [
+        39,
+        52
+      ],
+      "factions": [
+        "abyssal_legion",
+        "crimson_choir"
+      ],
+      "bossId": "boss_ignis_vorath",
+      "zones": [
+        {
+          "id": "act_4_brimstone_refuge",
+          "name": "Breach Refuge",
+          "biome": "Basalt shelter",
+          "layout": "hub town",
+          "size": [
+            1800,
+            1400
+          ],
+          "levelRange": [
+            39,
+            42
+          ],
+          "waypoint": [
+            270,
+            700
+          ],
+          "hubPosition": [
+            432,
+            700
+          ],
+          "landmarks": [
+            {
+              "id": "act_4_brimstone_refuge_arrival",
+              "pos": [
+                270,
+                700
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_4_brimstone_refuge_landmark",
+              "pos": [
+                1296,
+                560
+              ],
+              "name": "Basalt Hearth"
+            }
+          ],
+          "enemyIds": [],
+          "hazards": [],
+          "sideAreas": [],
+          "roadExit": [
+            1620,
+            700
+          ]
+        },
+        {
+          "id": "act_4_brimstone_road",
+          "name": "Siege Bridge Road",
+          "biome": "Obsidian siege bridges",
+          "layout": "winding road",
+          "size": [
+            3200,
+            2000
+          ],
+          "levelRange": [
+            42,
+            45
+          ],
+          "waypoint": [
+            480,
+            1000
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_4_brimstone_road_arrival",
+              "pos": [
+                480,
+                1000
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_4_brimstone_road_landmark",
+              "pos": [
+                2304,
+                800
+              ],
+              "name": "Siege Bridge"
+            }
+          ],
+          "enemyIds": [
+            "bone_colossus",
+            "crypt_lich",
+            "plague_ghoul"
+          ],
+          "hazards": [
+            "Slag pools pulse"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            2880,
+            1000
+          ],
+          "hazardRules": {
+            "description": "Slag pools pulse",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_4_brimstone_vault",
+          "name": "Slag Channel",
+          "biome": "Slag channels",
+          "layout": "multi-level dungeon",
+          "size": [
+            2400,
+            1800
+          ],
+          "levelRange": [
+            45,
+            48
+          ],
+          "waypoint": [
+            360,
+            900
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_4_brimstone_vault_arrival",
+              "pos": [
+                360,
+                900
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_4_brimstone_vault_landmark",
+              "pos": [
+                1728,
+                720
+              ],
+              "name": "Slag Pool Shrine"
+            }
+          ],
+          "enemyIds": [
+            "bone_colossus",
+            "crypt_lich",
+            "plague_ghoul"
+          ],
+          "hazards": [
+            "Slag pools pulse"
+          ],
+          "sideAreas": [
+            {
+              "id": "act_4_brimstone_vault_shrine",
+              "name": "Slag Pool Shrine",
+              "entrance": [
+                1200,
+                360
+              ],
+              "optional": true,
+              "reward": "One chest on first completion",
+              "secret": true,
+              "layout": "Single chamber with a return entrance",
+              "size": [
+                900,
+                700
+              ]
+            }
+          ],
+          "roadExit": [
+            2160,
+            900
+          ],
+          "hazardRules": {
+            "description": "Slag pools pulse",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_4_brimstone_court",
+          "name": "Slag Forge",
+          "biome": "Obsidian forge",
+          "layout": "open field",
+          "size": [
+            2000,
+            1600
+          ],
+          "levelRange": [
+            48,
+            52
+          ],
+          "waypoint": [
+            300,
+            800
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_4_brimstone_court_arrival",
+              "pos": [
+                300,
+                800
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_4_brimstone_court_landmark",
+              "pos": [
+                1440,
+                640
+              ],
+              "name": "Slag Forge"
+            }
+          ],
+          "enemyIds": [
+            "bone_colossus",
+            "crypt_lich",
+            "plague_ghoul"
+          ],
+          "hazards": [
+            "Slag pools pulse"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            1800,
+            800
+          ],
+          "hazardRules": {
+            "description": "Slag pools pulse",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "a": "act_4_brimstone_refuge",
+          "b": "act_4_brimstone_road",
+          "kind": "road"
+        },
+        {
+          "a": "act_4_brimstone_road",
+          "b": "act_4_brimstone_vault",
+          "kind": "optional dungeon"
+        },
+        {
+          "a": "act_4_brimstone_road",
+          "b": "act_4_brimstone_court",
+          "kind": "road"
+        },
+        {
+          "a": "act_4_brimstone_refuge",
+          "b": "act_4_brimstone_court",
+          "kind": "shortcut",
+          "unlock": "boss_ignis_vorath"
+        }
+      ],
+      "storyBeat": "Cross the shattered siege bridges into the Brimstone Breach where the Abyssal Legion marshals its horned juggernauts.",
+      "nextAct": "act_5_horizon"
+    },
+    {
+      "id": "act_5_horizon",
+      "name": "Act V: The Pale Horizon",
+      "levelRange": [
+        53,
+        70
+      ],
+      "factions": [
+        "outer_void",
+        "abyssal_legion"
+      ],
+      "bossId": "boss_xalath_the_unsealed",
+      "zones": [
+        {
+          "id": "act_5_horizon_refuge",
+          "name": "Horizon Refuge",
+          "biome": "Pale monolith shelter",
+          "layout": "hub town",
+          "size": [
+            1800,
+            1400
+          ],
+          "levelRange": [
+            53,
+            57
+          ],
+          "waypoint": [
+            270,
+            700
+          ],
+          "hubPosition": [
+            432,
+            700
+          ],
+          "landmarks": [
+            {
+              "id": "act_5_horizon_refuge_arrival",
+              "pos": [
+                270,
+                700
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_5_horizon_refuge_landmark",
+              "pos": [
+                1296,
+                560
+              ],
+              "name": "Monolith Hearth"
+            }
+          ],
+          "enemyIds": [],
+          "hazards": [],
+          "sideAreas": [],
+          "roadExit": [
+            1620,
+            700
+          ]
+        },
+        {
+          "id": "act_5_horizon_road",
+          "name": "Anchor Road",
+          "biome": "Floating reality shards",
+          "layout": "winding road",
+          "size": [
+            3200,
+            2000
+          ],
+          "levelRange": [
+            57,
+            61
+          ],
+          "waypoint": [
+            480,
+            1000
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_5_horizon_road_arrival",
+              "pos": [
+                480,
+                1000
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_5_horizon_road_landmark",
+              "pos": [
+                2304,
+                800
+              ],
+              "name": "Anchor Line"
+            }
+          ],
+          "enemyIds": [
+            "rift_wisp",
+            "eyeless_seer",
+            "star_spawn"
+          ],
+          "hazards": [
+            "Shard edges mark blocked ground"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            2880,
+            1000
+          ],
+          "hazardRules": {
+            "description": "Shard edges mark blocked ground",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_5_horizon_vault",
+          "name": "Reality Shard Vault",
+          "biome": "Starless vault",
+          "layout": "multi-level dungeon",
+          "size": [
+            2400,
+            1800
+          ],
+          "levelRange": [
+            61,
+            65
+          ],
+          "waypoint": [
+            360,
+            900
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_5_horizon_vault_arrival",
+              "pos": [
+                360,
+                900
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_5_horizon_vault_landmark",
+              "pos": [
+                1728,
+                720
+              ],
+              "name": "Shard Shrine"
+            }
+          ],
+          "enemyIds": [
+            "rift_wisp",
+            "eyeless_seer",
+            "star_spawn",
+            "abyss_leviathan"
+          ],
+          "hazards": [
+            "Shard edges mark blocked ground"
+          ],
+          "sideAreas": [
+            {
+              "id": "act_5_horizon_vault_shrine",
+              "name": "Shard Shrine",
+              "entrance": [
+                1200,
+                360
+              ],
+              "optional": true,
+              "reward": "One chest on first completion",
+              "secret": true,
+              "layout": "Single chamber with a return entrance",
+              "size": [
+                900,
+                700
+              ]
+            }
+          ],
+          "roadExit": [
+            2160,
+            900
+          ],
+          "hazardRules": {
+            "description": "Shard edges mark blocked ground",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        },
+        {
+          "id": "act_5_horizon_court",
+          "name": "Pale Horizon",
+          "biome": "Pale monolith court",
+          "layout": "open field",
+          "size": [
+            2000,
+            1600
+          ],
+          "levelRange": [
+            65,
+            70
+          ],
+          "waypoint": [
+            300,
+            800
+          ],
+          "hubPosition": null,
+          "landmarks": [
+            {
+              "id": "act_5_horizon_court_arrival",
+              "pos": [
+                300,
+                800
+              ],
+              "name": "Arrival waypoint"
+            },
+            {
+              "id": "act_5_horizon_court_landmark",
+              "pos": [
+                1440,
+                640
+              ],
+              "name": "Pale Monolith"
+            }
+          ],
+          "enemyIds": [
+            "rift_wisp",
+            "eyeless_seer",
+            "star_spawn",
+            "abyss_leviathan"
+          ],
+          "hazards": [
+            "Shard edges mark blocked ground"
+          ],
+          "sideAreas": [],
+          "roadExit": [
+            1800,
+            800
+          ],
+          "hazardRules": {
+            "description": "Shard edges mark blocked ground",
+            "placement": "Off the main path; leave a safe route to the waypoint"
+          }
+        }
+      ],
+      "connections": [
+        {
+          "a": "act_5_horizon_refuge",
+          "b": "act_5_horizon_road",
+          "kind": "road"
+        },
+        {
+          "a": "act_5_horizon_road",
+          "b": "act_5_horizon_vault",
+          "kind": "optional dungeon"
+        },
+        {
+          "a": "act_5_horizon_road",
+          "b": "act_5_horizon_court",
+          "kind": "road"
+        },
+        {
+          "a": "act_5_horizon_refuge",
+          "b": "act_5_horizon_court",
+          "kind": "shortcut",
+          "unlock": "boss_xalath_the_unsealed"
+        }
+      ],
+      "storyBeat": "Step beyond the Fifth Seal onto the Pale Horizon and confront the entity unmaking the world from outside time."
+    }
+  ],
+  "enemyStats": {
+    "abyss_leviathan": {
+      "id": "abyss_leviathan",
+      "role": "juggernaut",
+      "hp": 330,
+      "dmg": 52,
+      "speed": 82,
+      "range": 66,
+      "xp": 74
+    },
+    "blight_wolf": {
+      "id": "blight_wolf",
+      "role": "rusher",
+      "hp": 65,
+      "dmg": 14,
+      "speed": 155,
+      "range": 40,
+      "xp": 16
+    },
+    "bone_colossus": {
+      "id": "bone_colossus",
+      "role": "juggernaut",
+      "hp": 225,
+      "dmg": 35,
+      "speed": 72,
+      "range": 56,
+      "xp": 48
+    },
+    "clockwork_reaper": {
+      "id": "clockwork_reaper",
+      "role": "rusher",
+      "hp": 105,
+      "dmg": 27,
+      "speed": 145,
+      "range": 46,
+      "xp": 34
+    },
+    "crypt_lich": {
+      "id": "crypt_lich",
+      "role": "caster",
+      "hp": 110,
+      "dmg": 24,
+      "speed": 90,
+      "range": 245,
+      "xp": 30
+    },
+    "eyeless_seer": {
+      "id": "eyeless_seer",
+      "role": "caster",
+      "hp": 145,
+      "dmg": 38,
+      "speed": 98,
+      "range": 270,
+      "xp": 48
+    },
+    "iron_sentinel": {
+      "id": "iron_sentinel",
+      "role": "bruiser",
+      "hp": 150,
+      "dmg": 24,
+      "speed": 85,
+      "range": 48,
+      "xp": 32
+    },
+    "mire_arachnid": {
+      "id": "mire_arachnid",
+      "role": "skirmisher",
+      "hp": 60,
+      "dmg": 13,
+      "speed": 140,
+      "range": 130,
+      "xp": 17
+    },
+    "obsidian_golem": {
+      "id": "obsidian_golem",
+      "role": "juggernaut",
+      "hp": 265,
+      "dmg": 41,
+      "speed": 68,
+      "range": 58,
+      "xp": 56
+    },
+    "plague_ghoul": {
+      "id": "plague_ghoul",
+      "role": "rusher",
+      "hp": 75,
+      "dmg": 15,
+      "speed": 135,
+      "range": 38,
+      "xp": 18
+    },
+    "rift_wisp": {
+      "id": "rift_wisp",
+      "role": "skirmisher",
+      "hp": 88,
+      "dmg": 22,
+      "speed": 155,
+      "range": 195,
+      "xp": 30
+    },
+    "risen_skeleton": {
+      "id": "risen_skeleton",
+      "role": "skirmisher",
+      "hp": 55,
+      "dmg": 11,
+      "speed": 105,
+      "range": 42,
+      "xp": 14
+    },
+    "star_spawn": {
+      "id": "star_spawn",
+      "role": "bruiser",
+      "hp": 195,
+      "dmg": 40,
+      "speed": 122,
+      "range": 54,
+      "xp": 54
+    },
+    "thorn_stalker": {
+      "id": "thorn_stalker",
+      "role": "ranged",
+      "hp": 80,
+      "dmg": 18,
+      "speed": 110,
+      "range": 230,
+      "xp": 24
+    }
+  }
+}

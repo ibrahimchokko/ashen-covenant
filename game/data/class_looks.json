@@ -1,0 +1,218 @@
+{
+  "paladin": {
+    "name": "Sunblade Warden",
+    "silhouette": "Broad shoulders and square hem",
+    "palette": [
+      "#e2b857",
+      "#f1dfb2",
+      "#514437"
+    ],
+    "helm": "Square crowned helm",
+    "armour": "Layered plate",
+    "cloak": "Short split mantle",
+    "stance": "Upright, feet wide",
+    "poses": {
+      "idle": "Slow shoulder rise",
+      "attack": "Shift weight forward",
+      "cast": "Hands raised at chest"
+    }
+  },
+  "ranger": {
+    "name": "Ashfall Ranger",
+    "silhouette": "Narrow hood and long uneven hem",
+    "palette": [
+      "#799a61",
+      "#b5c79a",
+      "#39483b"
+    ],
+    "helm": "Deep pointed hood",
+    "armour": "Quilted leather",
+    "cloak": "Asymmetric travel cape",
+    "stance": "Light crouch",
+    "poses": {
+      "idle": "Turn head side to side",
+      "attack": "Step forward low",
+      "cast": "Spread hands outward"
+    }
+  },
+  "sorceress": {
+    "name": "Storm Adept",
+    "silhouette": "Tall tapered collar and floating hem",
+    "palette": [
+      "#8d80e8",
+      "#d2c8ff",
+      "#39315d"
+    ],
+    "helm": "High folded circlet",
+    "armour": "Segmented robes",
+    "cloak": "Floating half cape",
+    "stance": "Tall, feet close",
+    "poses": {
+      "idle": "Gentle hem drift",
+      "attack": "Lean into motion",
+      "cast": "Lift both palms"
+    }
+  },
+  "blood_mage": {
+    "name": "Hemomancer",
+    "silhouette": "Narrow waist and broad folded collar",
+    "palette": [
+      "#bd344e",
+      "#ec8290",
+      "#492334"
+    ],
+    "helm": "Folded hood",
+    "armour": "Wrapped layered cloth",
+    "cloak": "Long divided mantle",
+    "stance": "Weight on rear foot",
+    "poses": {
+      "idle": "Hands flex slowly",
+      "attack": "Twist from the waist",
+      "cast": "Gather hands inward"
+    }
+  },
+  "druid": {
+    "name": "Moonwarden",
+    "silhouette": "Rounded shoulder canopy and wide sleeves",
+    "palette": [
+      "#77a76d",
+      "#c4ca86",
+      "#354b3d"
+    ],
+    "helm": "Leaf-shaped hood",
+    "armour": "Woven layered vest",
+    "cloak": "Uneven canopy cloak",
+    "stance": "Relaxed wide stance",
+    "poses": {
+      "idle": "Sway gently",
+      "attack": "Turn shoulders forward",
+      "cast": "Open arms in a circle"
+    }
+  },
+  "marauder": {
+    "name": "Ironclad Marauder",
+    "silhouette": "Heavy upper body and short hem",
+    "palette": [
+      "#b48258",
+      "#d4ad83",
+      "#553d36"
+    ],
+    "helm": "Low open helm",
+    "armour": "Thick overlapping plates",
+    "cloak": "Short shoulder wrap",
+    "stance": "Low and wide",
+    "poses": {
+      "idle": "Deep breathing",
+      "attack": "Drive torso forward",
+      "cast": "Raise forearms"
+    }
+  },
+  "occultist": {
+    "name": "Fogseer",
+    "silhouette": "Tall hood and sharply tapered mantle",
+    "palette": [
+      "#9575b7",
+      "#cfb9dc",
+      "#443451"
+    ],
+    "helm": "Tall creased hood",
+    "armour": "Fitted layered robes",
+    "cloak": "Pointed mantle",
+    "stance": "Still, feet close",
+    "poses": {
+      "idle": "Slow head tilt",
+      "attack": "Turn on the lead foot",
+      "cast": "Trace a small circle"
+    }
+  },
+  "necromancer": {
+    "name": "Gravecaller",
+    "silhouette": "Long narrow silhouette with raised collar",
+    "palette": [
+      "#8da9a0",
+      "#c6d7c5",
+      "#36474a"
+    ],
+    "helm": "High enclosing hood",
+    "armour": "Ribbed cloth panels",
+    "cloak": "Ankle length cape",
+    "stance": "Slight forward lean",
+    "poses": {
+      "idle": "Subtle hand movement",
+      "attack": "Lean and turn",
+      "cast": "Raise one palm outward"
+    }
+  },
+  "assassin": {
+    "name": "Veilblade",
+    "silhouette": "Compact outline and sharp split hem",
+    "palette": [
+      "#777a9a",
+      "#bab8cf",
+      "#303247"
+    ],
+    "helm": "Close fitted hood",
+    "armour": "Flexible layered leather",
+    "cloak": "Short split cape",
+    "stance": "Low staggered stance",
+    "poses": {
+      "idle": "Small weight shifts",
+      "attack": "Pivot sharply",
+      "cast": "Bring hands together"
+    }
+  },
+  "templar": {
+    "name": "Pyre Templar",
+    "silhouette": "Straight column with flared shoulders",
+    "palette": [
+      "#d88b48",
+      "#f1c58a",
+      "#55392f"
+    ],
+    "helm": "Ridged closed helm",
+    "armour": "Rigid chest panels",
+    "cloak": "Straight tabard cape",
+    "stance": "Formal upright stance",
+    "poses": {
+      "idle": "Measured breathing",
+      "attack": "Step with shoulders squared",
+      "cast": "Lift forearms evenly"
+    }
+  },
+  "mercenary": {
+    "name": "Powder Mercenary",
+    "silhouette": "Boxy jacket and offset collar",
+    "palette": [
+      "#aa8763",
+      "#dec7a4",
+      "#4c4038"
+    ],
+    "helm": "Folded cap",
+    "armour": "Padded field coat",
+    "cloak": "Short weather cape",
+    "stance": "Balanced staggered stance",
+    "poses": {
+      "idle": "Adjust collar",
+      "attack": "Lean forward briefly",
+      "cast": "Raise hands apart"
+    }
+  },
+  "summoner": {
+    "name": "Pactbinder",
+    "silhouette": "Bell shaped robe and tall narrow collar",
+    "palette": [
+      "#58b5b0",
+      "#b1e1d1",
+      "#304951"
+    ],
+    "helm": "Split folded hood",
+    "armour": "Bound layered robes",
+    "cloak": "Long rounded mantle",
+    "stance": "Feet apart, elbows bent",
+    "poses": {
+      "idle": "Hands drift outward",
+      "attack": "Turn upper body",
+      "cast": "Extend both palms"
+    }
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "version": "1.0.0",
+  "id": "act_2_ossuary",
+  "name": "Act II: The Sunken Ossuary",
+  "sourceLevelRange": [
+    13,
+    25
+  ],
+  "prototypeLevelRange": [
+    8,
+    14
+  ],
+  "biome": "Flooded marble catacombs, skull-lined crypts, candlelit blood altars",
+  "palette": {
+    "ground": "#19171E",
+    "fog": "#2B222E",
+    "accent": "#8A1C1C"
+  },
+  "factions": [
+    "risen_ossuary",
+    "crimson_choir"
+  ],
+  "scaling": {
+    "referenceLevel": 1,
+    "hpPerLevel": 0.09,
+    "damagePerLevel": 0.06,
+    "eliteHpMultiplier": 2.6,
+    "eliteDamageMultiplier": 1.4,
+    "formula": "base * (1 + (level - 1) * rate)"
+  },
+  "areas": [
+    {
+      "id": "sunken_nave",
+      "name": "Sunken Nave",
+      "levels": [
+        8,
+        10
+      ],
+      "size": [
+        2800,
+        1900
+      ],
+      "entry": [
+        180,
+        950
+      ],
+      "exit": [
+        2650,
+        950
+      ],
+      "pois": [
+        {
+          "id": "font_west",
+          "pos": [
+            850,
+            480
+          ]
+        },
+        {
+          "id": "font_center",
+          "pos": [
+            1450,
+            1250
+          ]
+        },
+        {
+          "id": "font_east",
+          "pos": [
+            2150,
+            600
+          ]
+        }
+      ],
+      "roster": [
+        "risen_skeleton",
+        "blood_priestess",
+        "crimson_choir_inquisitor"
+      ],
+      "lootWeights": [
+        24,
+        32,
+        24,
+        13,
+        5,
+        1.7,
+        0.28,
+        0.02
+      ]
+    },
+    {
+      "id": "martyr_crypt",
+      "name": "Martyr Crypt",
+      "levels": [
+        10,
+        12
+      ],
+      "size": [
+        2600,
+        1800
+      ],
+      "entry": [
+        180,
+        900
+      ],
+      "exit": [
+        2450,
+        900
+      ],
+      "pois": [
+        {
+          "id": "crypt_stairs",
+          "pos": [
+            2400,
+            900
+          ]
+        }
+      ],
+      "roster": [
+        "risen_skeleton",
+        "crypt_lich",
+        "bone_colossus",
+        "crimson_choir_inquisitor"
+      ],
+      "lootWeights": [
+        18,
+        28,
+        26,
+        17,
+        7,
+        3.5,
+        0.45,
+        0.05
+      ]
+    },
+    {
+      "id": "vein_sanctum",
+      "name": "Vein Sanctum",
+      "levels": [
+        12,
+        14
+      ],
+      "size": [
+        1800,
+        1500
+      ],
+      "entry": [
+        180,
+        750
+      ],
+      "exit": [
+        1550,
+        750
+      ],
+      "pois": [
+        {
+          "id": "vespera_dais",
+          "pos": [
+            1200,
+            750
+          ]
+        }
+      ],
+      "roster": [
+        "risen_skeleton",
+        "blood_priestess"
+      ],
+      "lootWeights": [
+        12,
+        24,
+        27,
+        22,
+        9,
+        5,
+        0.9,
+        0.1
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "id": "risen_skeleton",
+      "hp": 55,
+      "dmg": 11,
+      "speed": 105,
+      "range": 42,
+      "xp": 14,
+      "behavior": "Skirmish and close for a short strike.",
+      "sprite": "assets/enemies/sprites/risen_skeleton.png",
+      "newArchetype": false
+    },
+    {
+      "id": "crypt_lich",
+      "hp": 110,
+      "dmg": 24,
+      "speed": 90,
+      "range": 245,
+      "xp": 30,
+      "behavior": "Maintain range and cast visible projectiles.",
+      "sprite": "assets/enemies/sprites/crypt_lich.png",
+      "newArchetype": false
+    },
+    {
+      "id": "bone_colossus",
+      "hp": 225,
+      "dmg": 35,
+      "speed": 72,
+      "range": 56,
+      "xp": 48,
+      "behavior": "Approach slowly and wind up a close sweep.",
+      "sprite": "assets/enemies/sprites/bone_colossus.png",
+      "newArchetype": false
+    },
+    {
+      "id": "blood_priestess",
+      "hp": 95,
+      "dmg": 19,
+      "speed": 95,
+      "range": 220,
+      "xp": 26,
+      "behavior": "Keep distance and cast a slow aimed pulse.",
+      "newArchetype": true,
+      "sprite": "assets/enemies/sprites/blood_priestess.png"
+    },
+    {
+      "id": "crimson_choir_inquisitor",
+      "hp": 125,
+      "dmg": 23,
+      "speed": 110,
+      "range": 60,
+      "xp": 32,
+      "behavior": "Approach, pause and strike in a frontal arc.",
+      "newArchetype": true,
+      "sprite": "assets/enemies/sprites/crimson_choir_inquisitor.png"
+    }
+  ],
+  "rarityOrder": [
+    "basic",
+    "common",
+    "uncommon",
+    "rare",
+    "unique",
+    "legendary",
+    "mythic",
+    "god-slayer"
+  ],
+  "lootRules": "Weights sum to 100 per area. Apply existing item-level rarity gates and renormalize eligible weights.",
+  "quests": [
+    {
+      "id": "q2_chalice",
+      "title": "Shatter the Blood Fonts",
+      "objective": "Destroy 3 Crimson Choir ritual altars in the Sunken Nave.",
+      "steps": [
+        {
+          "type": "destroy",
+          "area": "sunken_nave",
+          "targets": [
+            "font_west",
+            "font_center",
+            "font_east"
+          ],
+          "required": 3
+        }
+      ],
+      "completionUnlock": "martyr_crypt"
+    },
+    {
+      "id": "q2_vespera",
+      "title": "Matriarch of Veins",
+      "objective": "Defeat Act II Boss: High Matriarch Vespera.",
+      "requires": "q2_chalice",
+      "steps": [
+        {
+          "type": "enter",
+          "area": "vein_sanctum"
+        },
+        {
+          "type": "defeat",
+          "target": "boss_matriarch_vespera"
+        }
+      ]
+    }
+  ],
+  "boss": {
+    "id": "boss_matriarch_vespera",
+    "name": "High Matriarch Vespera",
+    "spriteProposal": "new boss art",
+    "hp": 1800,
+    "dmg": 55,
+    "speed": 90,
+    "range": 70,
+    "xp": 650,
+    "scale": 1.65,
+    "phases": [
+      {
+        "id": "opening",
+        "aboveHpFraction": 0.6,
+        "attacks": [
+          "sweep",
+          "pulse"
+        ]
+      },
+      {
+        "id": "chorus",
+        "aboveHpFraction": 0.25,
+        "attacks": [
+          "sweep",
+          "pulse",
+          "ring"
+        ],
+        "summonOnce": 3
+      },
+      {
+        "id": "final",
+        "aboveHpFraction": 0,
+        "attacks": [
+          "sweep",
+          "ring"
+        ],
+        "speedMultiplier": 1.25
+      }
+    ],
+    "attacks": [
+      {
+        "id": "sweep",
+        "shape": "sector",
+        "windup": 0.8,
+        "radius": 110,
+        "arcDegrees": 100,
+        "damageMultiplier": 1.2,
+        "cooldown": 2.4,
+        "telegraph": "Ground sector locks facing at windup."
+      },
+      {
+        "id": "pulse",
+        "shape": "line",
+        "windup": 1.0,
+        "length": 340,
+        "width": 48,
+        "damageMultiplier": 1.0,
+        "cooldown": 3.2,
+        "telegraph": "Show a fixed line before the pulse."
+      },
+      {
+        "id": "ring",
+        "shape": "circle",
+        "windup": 1.2,
+        "radius": 145,
+        "damageMultiplier": 1.5,
+        "cooldown": 5.0,
+        "telegraph": "Fill the danger circle before impact."
+      }
+    ],
+    "summonType": "risen_skeleton",
+    "summonAliveCap": 3
+  },
+  "storyBeats": {
+    "entrance": "Descend beneath the Cathedral of Iron where the Crimson Choir drains ancient martyrs to feed the Second Seal.",
+    "questPrompts": [
+      "Destroy 3 Crimson Choir ritual altars in the Sunken Nave.",
+      "Defeat Act II Boss: High Matriarch Vespera."
+    ],
+    "dialogueMode": "Narration and objective text verbatim from story_acts.json; no authored spoken lines available."
+  }
+}
