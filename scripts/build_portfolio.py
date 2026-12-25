@@ -15,10 +15,10 @@ page = (ROOT / 'act1_prototype.html').read_text(encoding='utf-8')
 enemies = re.findall(r"^\s+'?(\w+)'?\s*:\s*\{", page[page.index('const ENEMIES = {'):page.index('};', page.index('const ENEMIES = {'))], re.M)
 assert 'risen_skeleton' in enemies and len(enemies) >= 7, enemies
 
-FOLDERS = ['assets/effigies', 'assets/act1_cast', 'assets/foes3d', 'assets/heroes3d', 'assets/characters/cut',
+FOLDERS = ['assets/sculpt', 'assets/effigies', 'assets/act1_cast', 'assets/foes3d', 'assets/heroes3d', 'assets/characters/cut',
            'assets/classes/sprites', 'assets/classes/portraits', 'assets/items/weapons', 'assets/items/armor',
            'assets/ui/hud', 'assets/ui/items', 'assets/ui/skills', 'assets/act2', 'assets/vendor/three']
-FILES = ['scripts/game_audio.js', 'docs/armoury.html', 'docs/bestiary.html', 'docs/Covenant.html', 'assets/world/world_ring.svg',
+FILES = ['scripts/game_audio.js', 'docs/armoury.html', 'docs/bestiary.html', 'docs/figures.js', 'docs/Covenant.html', 'assets/world/world_ring.svg',
          'assets/enemies/bosses/boss_warden_malakor.png', 'assets/enemies/bosses/boss_matriarch_vespera.png',
          *(f'data/{n}.json' for n in 'act2_spec class_looks progression skill_runtime weapon_skillsets world_regions'.split()),
          *(f'assets/enemies/sprites/{e}.png' for e in enemies)]
@@ -48,7 +48,7 @@ if OUT.exists():
 OUT.mkdir(parents=True)
 for folder in FOLDERS:
     for p in (ROOT / folder).rglob('*'):
-        if p.is_file():
+        if p.is_file() and not p.name.startswith('detail_'):  # the sculpts replaced the big detail models; Vercel takes 100 MB
             q = OUT / p.relative_to(ROOT); q.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(p, q)
 for f in FILES:
     q = OUT / f; q.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(ROOT / f, q)

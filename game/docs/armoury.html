@@ -1,151 +1,19 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Ashen Covenant · Armoury</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0e12;color:#e4dbcb;font:15px system-ui}main{display:flex;height:100vh}aside{padding:4vh 3vw;width:310px;background:#11151a;border-right:1px solid #443725;overflow:auto}small,a{color:#e2bc76;text-decoration:none;letter-spacing:2px;font-size:11px}h1,h2{font:normal 32px Georgia;margin:12px 0 22px}button{font:15px Georgia;color:#b7b4ae;background:none;border:1px solid transparent;padding:8px;text-align:left;cursor:pointer;width:100%}button:hover,button.on{color:#f5d595;border-color:#805d33;background:#201d1a}article{position:relative;flex:1;min-width:0;background:radial-gradient(ellipse,#323a43,#10151a 69%,#090b0f)}canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}header,footer{position:absolute;left:4%;right:4%;pointer-events:none}header{top:5%}footer{bottom:4%;color:#aaa;font-size:13px}a{pointer-events:auto;float:right}#body{width:auto;border:1px solid #735332;margin-bottom:18px}#style{font-size:13px;color:#aba59c;margin:24px 0}h2{margin:7px 0}#actions{position:absolute;left:4%;right:4%;bottom:10%;display:flex;justify-content:center;gap:4px;flex-wrap:wrap}#actions button{width:auto;padding:7px 10px;background:#111720cc}#actions .on{color:#ffd88b;border-color:#ce9850}#actions button:hover{background:#433323}article{overflow:hidden}@media(max-width:850px){aside{width:210px}h2{font-size:21px}#actions{bottom:12%}}</style>
-<main><aside><small>ASHEN COVENANT</small><h1>Armoury</h1><button id="body">Masculine ⇄</button><nav></nav><div id="style">18 joints · 7 clips<br>24 models · glTF 2.0</div></aside><article><canvas></canvas><header><small id="kind"></small><h2></h2></header><div id="actions"></div><footer>Drag to rotate · Scroll to zoom<a download>DOWNLOAD GLB ↓</a></footer></article></main>
-<script>
-// Runtime for the workshop GLBs. Armour segments use one rigid influence per triangle.
-function readActor(buffer){
- const size=new DataView(buffer).getUint32(12,true);
- const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,size)));
- function attr(i){
-  const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],Type=a.componentType===5121?Uint8Array:Float32Array;
-  return new Type(buffer,28+size+v.byteOffset,v.byteLength/Type.BYTES_PER_ELEMENT)
- }
- const skin=doc.skins[0],bind=attr(skin.inverseBindMatrices);
- const bones=skin.joints.map((n,i)=>({offset:doc.nodes[n].translation,origin:bind.slice(i*16+12,i*16+15),parent:-1,parts:[]}));
- skin.joints.forEach((n,i)=>{for(const child of doc.nodes[n].children||[])bones[child-1].parent=i});
- for(const prim of doc.meshes[0].primitives){
-  const a=prim.attributes,p=attr(a.POSITION),n=attr(a.NORMAL),j=attr(a.JOINTS_0);
-  const material=doc.materials[prim.material],rgb=material.pbrMetallicRoughness.baseColorFactor.slice(0,3).map(v=>255*v**(1/2.2));
-  for(let i=0;i<p.length;i+=9)bones[j[i/3*4]].parts.push({p:p.subarray(i,i+9),n:n.subarray(i,i+3),rgb,name:material.name})
- }
- const clips={};
- for(const clip of doc.animations){
-  const sam=clip.samplers,times=attr(sam[0].input),tracks=[];
-  for(const c of clip.channels)tracks[c.target.path==='translation'?0:c.target.node]=attr(sam[c.sampler].output);
-  clips[clip.name]={tracks,duration:times.at(-1),end:times.length-1}
- }
- return {bones,clips}
+<main><aside><small>ASHEN COVENANT</small><h1>Armoury</h1><button id="body">Masculine ⇄</button><nav></nav><div id="style"></div></aside><article><canvas></canvas><header><small id="kind"></small><h2></h2></header><div id="actions"></div><footer>Drag to rotate · Scroll to zoom<a download>DOWNLOAD THE OUTFIT ↓</a></footer></article></main>
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.js"}}</script>
+<script type="module">
+import {figures} from './figures.js';
+const q=s=>document.querySelector(s),stage=figures(q('canvas'),q('#actions'),t=>q('#style').textContent=t);
+// Same rules as the game: plate classes use the broader body, and two headpieces leave the hair showing.
+const BROAD=/paladin|templar|marauder/,HAIR={sorceress:9,mercenary:1.708};let sex='m',now='paladin',classes;
+function show(id){
+ now=id;const c=classes[id],file=id+'_'+sex,hair='Long';q('h2').textContent=c.name;q('#kind').textContent=c.startingWeapon.toUpperCase();q('a').href='../assets/sculpt/'+file+'.glb';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id===id));
+ stage.show({files:['body_'+sex+(BROAD.test(id)?'w':''),file],weapon:'weapon_'+c.startingWeapon,hands:/daggers|claws|gauntlets/.test(c.startingWeapon)?[10,17]:[17],hairTop:HAIR[id]||9,
+  hide:n=>{const [kind,part]=n.split(':');return kind==='skin'?part!=='head':kind==='linen'||kind==='hair'&&!(HAIR[id]&&part===hair)}})
 }
-function actorPose(actor,layers,yaw){
- const cs=Math.cos(yaw),sn=Math.sin(yaw),root=[cs,0,sn,0];
- // Rows transform to camera right, up and depth.
- root.splice(4,8,.397*sn,.918,-.397*cs,0,-.918*sn,.397,.918*cs,0);
- const matrices=[],skin=[];
- const tracks=layers.filter(l=>l[2]>0).map(([key,t,w])=>{
-  const c=actor.clips[key],f=Math.max(0,Math.min(1,t))*c.end,a=Math.min(c.end-1,Math.floor(f));
-  return [c.tracks,a,f-a,w]
- });
- function sample(i){
-  const d=i?4:3,out=[0,0,0,0];
-  for(const [tr,a,f,w] of tracks){
-   const v=tr[i];if(!v){out[3]+=w;continue}
-   for(let j=0;j<d;j++){const k=a*d+j;out[j]+=w*(v[k]*(1-f)+v[k+d]*f)}
-  }
-  return out
- }
- actor.bones.forEach(({origin,offset,parent},i)=>{
-  const [u,v,w,r]=sample(i+1),s=2/(u*u+v*v+w*w+r*r||1);
-  const b=[1-s*(v*v+w*w),s*(u*v-w*r),s*(u*w+v*r),s*(u*v+w*r),1-s*(u*u+w*w),s*(v*w-u*r),s*(u*w-v*r),s*(v*w+u*r),1-s*(u*u+v*v)];
-  const t=i?offset:sample(0),a=parent<0?root:matrices[parent],m=[];
-  for(let k=0;k<12;k+=4){
-   for(let j=0;j<3;j++)m[k+j]=a[k]*b[j]+a[k+1]*b[j+3]+a[k+2]*b[j+6];
-   m[k+3]=a[k]*t[0]+a[k+1]*t[1]+a[k+2]*t[2]+a[k+3]
-  }
-  matrices.push(m);const z=m.slice();
-  for(let k=0;k<12;k+=4)z[k+3]+=m[k]*origin[0]+m[k+1]*origin[1]+m[k+2]*origin[2];
-  skin.push(z)
- });
- return skin
-}
-function actorSurface(size){
- const c=document.createElement('canvas');c.width=c.height=size;
- const g=c.getContext('2d'),frame=g.createImageData(size,size),depth=new Float32Array(size*size);
- return {c,g,frame,depth}
-}
-function paintActor(surface,actor,layers,yaw,gear,accent,main,unmasked=false){
- const {c,g,frame,depth}=surface,pixels=frame.data,width=c.width,k=width/3.6;
- pixels.fill(0);depth.fill(-Infinity);
- const matrices=actorPose(actor,layers,yaw),xyz=new Float64Array(9);
- const faceTone=unmasked?.skin?[1,3,5].map(i=>parseInt(unmasked.skin.slice(i,i+2),16)):null;
- const tint=accent&&accent.startsWith('#')?[1,3,5].map(i=>parseInt(accent.slice(i,i+2),16)):null;
- for(let j=0;j<matrices.length;j++){
-  const m=matrices[j],weapon=j===10||j===17;
-  const parts=weapon&&gear?gear.bones[j].parts:actor.bones[j].parts;
-  for(const face of parts){
-   const {p,n}=face,d=n[0]*m[8]+n[1]*m[9]+n[2]*m[10];
-   if(d<=0)continue;
-   const x=n[0]*m[0]+n[1]*m[1]+n[2]*m[2],y=n[0]*m[4]+n[1]*m[5]+n[2]*m[6];
-   const rgb=j===2&&faceTone&&face.name==='#171821'?faceTone:tint&&face.name===main?tint:face.rgb;
-   const light=.57+.66*Math.max(0,-x*.49+y*.73+d*.48),rim=44*(1-d)**3;
-   for(let i=0;i<9;i+=3){
-    const u=p[i],v=p[i+1],w=p[i+2];
-    xyz[i]=width*.5+k*(m[0]*u+m[1]*v+m[2]*w+m[3]);
-    xyz[i+1]=width*.75-k*(m[4]*u+m[5]*v+m[6]*w+m[7]);
-    xyz[i+2]=m[8]*u+m[9]*v+m[10]*w+m[11]
-   }
-   const [x0,y0,z0,x1,y1,z1,x2,y2,z2]=xyz;
-   const det=(y1-y2)*(x0-x2)+(x2-x1)*(y0-y2);if(Math.abs(det)<.0001)continue;
-   const xmin=Math.max(0,Math.ceil(Math.min(x0,x1,x2))),xmax=Math.min(width-1,Math.floor(Math.max(x0,x1,x2)));
-   const ymin=Math.max(0,Math.ceil(Math.min(y0,y1,y2))),ymax=Math.min(width-1,Math.floor(Math.max(y0,y1,y2)));
-   for(let py=ymin;py<=ymax;py++)for(let px=xmin;px<=xmax;px++){
-    const a=((y1-y2)*(px-x2)+(x2-x1)*(py-y2))/det,b=((y2-y0)*(px-x2)+(x0-x2)*(py-y2))/det;
-    if(a<0||b<0||a+b>1)continue;
-    const i=py*width+px,z=a*z0+b*z1+(1-a-b)*z2;
-    if(depth[i]>=z)continue;depth[i]=z;
-    pixels[4*i]=rgb[0]*light+rim;pixels[4*i+1]=rgb[1]*light+rim;pixels[4*i+2]=rgb[2]*light+rim;pixels[4*i+3]=255
-   }
-  }
- }
- g.putImageData(frame,0,0);
- return c
-}
-
-const q=s=>document.querySelector(s),c=q('canvas'),g=c.getContext('2d');
-let yaw=-.29,zoom=1,sex='m',model=null,index,classes,stamp=0;
-async function show(id){
- const token=++stamp;index=id;
- const src='../assets/heroes3d/'+id+'_'+sex+'.glb';
- const buf=await (await fetch(src)).arrayBuffer();if(token!==stamp)return;
- model=readActor(buf);
- q('h2').textContent=classes[id].name;q('#kind').textContent=classes[id].startingWeapon.toUpperCase();q('a').href=src;
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id===id));draw()
-}
-
-const stage=actorSurface(760);let clip='Idle',time=0,playing=true,then=0;
-function draw(){
- if(!model)return;
- const w=Math.round(c.clientWidth*1.4),h=Math.round(c.clientHeight*1.4);
- if(c.width!==w||c.height!==h){c.width=w;c.height=h}
- g.clearRect(0,0,w,h);
- const d=Math.min(w*1.38,h*1.21)*zoom,x=w/2,y=h*.46+d*.244;
- g.fillStyle='#0005';g.strokeStyle='#c89c5466';g.lineWidth=1.4;
- for(const r of [.206,.198,.119]){
- g.beginPath();g.ellipse(x,y,r*d,r*d*.397,0,0,7);g.fill();g.stroke()
- }
- const a=model.clips[clip],repeat=['Idle','Walk','Run'].includes(clip);
- const t=repeat?(time/a.duration)%1:Math.min(1,(time%(a.duration+.54))/a.duration);
- const weight=repeat?1:Math.min(1,t*10,(1-t)*6);
- paintActor(stage,model,[[clip,t,weight],['Idle',(time/2.65)%1,1-weight]],yaw);
- g.drawImage(stage.c,x-d/2,y-d*.75,d,d)
-}
-for(const name of ['Idle','Walk','Run','Attack','Shoot','Cast','Slam','Pause']){
- const b=document.createElement('button');b.textContent=name;
- b.classList.toggle('on',name===clip);
- b.onclick=()=>{
-  if(name==='Pause'){playing=!playing;b.textContent=playing?'Pause':'Play';return}
-  for(const el of document.querySelectorAll('#actions button'))el.classList.remove('on');
-  clip=name;time=0;b.classList.add('on');draw()
- };q('#actions').append(b)
-}
-function animate(now){
- if(now-then>=30){if(playing&&!document.hidden){time+=Math.min(.08,(now-then)/1000);draw()}then=now}
- requestAnimationFrame(animate)
-}
-requestAnimationFrame(animate);
-let last=null;c.onpointerdown=e=>{last=e.clientX;c.setPointerCapture(e.pointerId)};
-c.onpointermove=e=>{if(last!==null){yaw+=(e.clientX-last)*.013;last=e.clientX;draw()}};
-c.onlostpointercapture=()=>last=null;c.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2,zoom-e.deltaY*.001));draw()};
-window.onresize=draw;q('#body').onclick=()=>{sex=sex==='m'?'f':'m';q('#body').textContent=sex==='m'?'Masculine ⇄':'Feminine ⇄';show(index)};
-fetch('../data/progression.json').then(r=>r.json()).then(d=>{classes=d.classes;for(const [id,cl] of Object.entries(classes)){const b=document.createElement('button');b.textContent=cl.name;b.id=id;b.onclick=()=>show(id);q('nav').append(b)}show('paladin')})
+q('#body').onclick=()=>{sex=sex==='m'?'f':'m';q('#body').textContent=sex==='m'?'Masculine ⇄':'Feminine ⇄';show(now)};
+fetch('../data/progression.json').then(r=>r.json()).then(d=>{classes=d.classes;for(const [id,c] of Object.entries(classes)){const b=document.createElement('button');b.textContent=c.name;b.id=id;b.onclick=()=>show(id);q('nav').append(b)}show(now)})
 </script></html>

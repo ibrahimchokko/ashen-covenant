@@ -439,7 +439,7 @@ function newGame(clsId) {
     boss:null, gateOpen:false,
     prog:{ pp:0, sp:0, passive:{}, mastery:null, cAlloc:{}, wm:{}, loadout:{}, mods:{}, secondary:null, testUnlock:false } // passive points, class-skill points, allocations, weapon mastery per family
   };
-  restoreBook();S.equipmentView=equipmentView;const starter = makeWeapon(0, 'basic', C.favored);
+  restoreBook();S.view=heroView;const starter = makeWeapon(0, 'basic', C.favored);
   S.gear.weapon1 = starter; S.equipped = starter;
   S.slot=globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();S.helmOff=false;
   toast('Ashfall Refuge', '#edbd71', 3, 'Your name is on the roll of the dead. Open the journal with '+keyName(BIND.journal)+'');
@@ -507,7 +507,7 @@ function journal(){
  const story=S.act===2?(S.phase==='done'?'Vespera leaves a brass dial behind. Its needle points to tomorrow. In the glass, you see the valley burn.':'Vespera keeps the second seal alive with stolen blood. Every font you break lets a martyr speak again. Listen for the name she fears.'):
  S.phase==='done'?'Malakor returns your salute. “I struck your name from the roll. Go below. Ask who wrote it back.”':'The first seal broke tonight. On the roll of the dead you find your own name, in fresh ink. Oswin knows the handwriting.';
  return `<h3>The living roll</h3><div class="muted">${story}</div><h4>${campaignGoal()}</h4>
- <div style="display:flex;gap:12px;align-items:center"><button class="btn" data-style>View · ${equipmentView?'Equipment':'Painted'}</button><a style="color:#efc881" href="docs/Covenant.html" target="_blank">Campaign atlas & rules ↗</a></div>
+ <div style="display:flex;gap:12px;align-items:center"><button class="btn" data-style title="Class armour shows the whole class outfit. Worn gear shows only the pieces you have equipped.">Look · ${VIEWS[heroView]}</button><a style="color:#efc881" href="docs/Covenant.html" target="_blank">Campaign atlas & rules ↗</a></div>
  <h4>Enemy response · ${({open:'Watching',skills:'Closing fast',rolls:'Leading shots',strikes:'Flanking'})[tactic()]}</h4>
  <div class="muted">Mix your last twelve moves to break a pattern. New enemy health from gear and titles +${Math.round(pressure()*100)}%.</div>
  <h4>Achievements & stored titles · ${c.active.length}/5 equipped</h4>
@@ -534,7 +534,7 @@ function wireBook(){
   else if(bell){
    if(bell!=='Oswin'){document.getElementById('bellHint').textContent='Listen for the hammer between the two tolls.';return}
    if(!c.riddle)markDeed('riddle')
-  }else S.equipmentView=equipmentView=!equipmentView;
+  }else nextView();
   checkpoint();refreshPanel()
  }
 }
@@ -841,7 +841,7 @@ function killEnemy(e) {
   if (e.dead) return; e.dead = true; sfx('kill',e);
   const lootPhase = S.phase; // Capture before chain kills or the last crypt kill advance the objective.
   markDeed(e.isBoss?'boss':e.id==='font'?'font':'kills');if(e.elite)markDeed('elite');
-  if(!equipmentView?ART[enemyPaint(e)]:(S.act!==2||!e.isBoss)&&castIds.includes(e.id))S.fx.push({type:'fallen',flip:e.flip,id:e.id,x:e.x,y:e.y,scale:e.scale,yaw:playbacks.get(e)?.yaw,t:0,life:.79});
+  if(e.id!=='font')S.fx.push({type:'fallen',flip:e.flip,id:e.id,x:e.x,y:e.y,scale:e.scale,yaw:playbacks.get(e)?.yaw,t:0,life:.79});
   if (e.killCtx && e.killCtx.detonate) { const K = e.killCtx, r = K.fus.has('amplify+detonate') ? 110 : 70, dmg = pStats().dmg * K.detonate * 1.5;
     S.fx.push({ type:'ring', x:e.x, y:e.y, r, t:0, life:.3, color:'#ff9a3c' }); const keep = S.ctx; S.ctx = { ...K, detonate:0 };
     for (const o of S.enemies) if (!o.dead && o !== e && dist(o, e) < r + 16*o.scale) dealDamage(o, dmg, { kb:20 }); S.ctx = keep; }
@@ -2462,16 +2462,17 @@ function updateMinions(dt) {
 }
 function drawMinion(m) {
   const bob = Math.sin(m.anim * 6) * 2, fade = Math.min(1, m.life / 1.5);
-  ctx.globalAlpha = .45 * fade; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(m.x, m.y, m.r + 4, (m.r + 4) * .4, 0, 0, 7); ctx.fill();
+  groundMark('shade',m.x,m.y,m.r+4,(m.r+4)*.4,'#000',.45*fade);
   ctx.globalAlpha = fade; ctx.shadowColor = m.color; ctx.shadowBlur = 16; ctx.fillStyle = m.color;
   const y = m.y - 18 - m.r + bob;
   const spiritId={guard:'bone_colossus',hunt:'blight_wolf',cast:'crypt_lich'}[m.role]||'crypt_lich';
-  if(likeness(spiritId,m,m.x,m.y+bob,m.role==='hunt'?43:64,S.t,m.target?.x<m.x,.8*fade)){
-   ctx.strokeStyle=m.color;ctx.beginPath();ctx.ellipse(m.x,m.y,20,7,0,0,7);ctx.stroke()
+  const tall=m.role==='hunt'?62:72;
+  if(equipmentView&&drawCast(spiritId,m,false,{height:tall,alpha:.82*fade,color:m.color})||likeness(spiritId,m,m.x,m.y+bob,m.role==='hunt'?43:64,S.t,m.target?.x<m.x,.8*fade)){
+   groundMark('ring',m.x,m.y,20,7,m.color,.9*fade)
   }else if(fieldActive)spiritPet(m);else if (m.role === 'guard') { ctx.beginPath(); ctx.moveTo(m.x, y - m.r*1.4); ctx.lineTo(m.x + m.r, y); ctx.lineTo(m.x, y + m.r*1.2); ctx.lineTo(m.x - m.r, y); ctx.closePath(); ctx.fill(); }
   else if (m.role === 'hunt') { ctx.beginPath(); ctx.ellipse(m.x, y, m.r * 1.3, m.r * .8, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(m.x + m.r, y - m.r*.6, m.r*.55, 0, 7); ctx.fill(); }
   else { ctx.beginPath(); ctx.arc(m.x, y, m.r, 0, 7); ctx.fill(); }
-  ctx.shadowBlur = 0; ctx.fillStyle = '#10131a'; ctx.fillRect(m.x - 12, equipmentView?y - m.r - 10:m.y-72, 24, 3); ctx.fillStyle = m.color; ctx.fillRect(m.x - 12, equipmentView?y - m.r - 10:m.y-72, 24 * Math.max(0, m.hp / m.hpMax), 3);
+  ctx.shadowBlur = 0; ctx.fillStyle = '#10131a'; ctx.fillRect(m.x - 12, m.y-84, 24, 3); ctx.fillStyle = m.color; ctx.fillRect(m.x - 12, m.y-84, 24 * Math.max(0, m.hp / m.hpMax), 3);
   ctx.globalAlpha = 1;
 }
 function drawEnemy(e) {
@@ -2479,18 +2480,19 @@ function drawEnemy(e) {
     const ground=e.y;e.raised=true;e.y-=32*Math.sin((e.liftUntil-S.t)*Math.PI/.32);
     try{return drawEnemy(e)}finally{e.y=ground;delete e.raised}
   }
-  if (e === S.hoverE) { ctx.strokeStyle = 'rgba(255,90,74,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(e.x, e.y, (e.isBoss?66:26)*e.scale, (e.isBoss?22:10)*e.scale, 0, 0, 7); ctx.stroke(); }
+  if (e === S.hoverE) groundMark('ring',e.x,e.y,(e.isBoss?66:26)*e.scale,(e.isBoss?22:10)*e.scale,'#ff5a4a',.9);
   const isB = e.isBoss;
   if (e.id === 'font') { drawFont(e); return; }
   if (e.state === 'alert' && e.alertT > 0) { ctx.fillStyle = '#ff5a4a'; ctx.font = 'bold 22px Georgia'; ctx.textAlign = 'center'; ctx.fillText('!', e.x, e.y - (ART[e.id] ? 125 : 70)*e.scale - (1.2 - e.alertT)*10); ctx.textAlign = 'left'; }
   const img = isB ? (S.act === 2 ? IMG.boss2 : IMG.boss) : IMG['en_'+e.id];
   const fw = isB ? 256 : 128, scale = isB ? 0.58 * BOSS.scale : 0.62 * e.scale;
-  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, (isB?60:22)*e.scale, (isB?20:8)*e.scale, 0, 0, 7); ctx.fill();
+  groundMark('shade',e.x,e.y,(isB?60:22)*e.scale,(isB?20:8)*e.scale,'#000',.45);
   if (e.st) { const cols = []; const st = e.st;
     if (st.burn && st.burn.t > 0) cols.push('#ff8a3c'); if (st.chill > 0) cols.push('#9fe3ff'); if (st.shock > 0) cols.push('#ffe066'); if (st.bleed && st.bleed.t > 0) cols.push('#e0283c');
     if (st.weaken > 0) cols.push('#a070ff'); if (st.poison && st.poison.t > 0) cols.push('#8ed65a'); if (st.frozen > 0) cols.push('#e8fbff');
-    cols.forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(e.x, e.y, (isB?64:24 + i*4)*e.scale, (isB?21:9 + i*1.5)*e.scale, 0, 0, 7); ctx.stroke(); }); }
-  if (e.elite || isB) { const col = isB ? BOSS.aura : '#A89F96'; const g = ctx.createRadialGradient(e.x, e.y-30, 4, e.x, e.y-30, isB?120:55); g.addColorStop(0, col+'55'); g.addColorStop(1, col+'00'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y-30, isB?120:55, 0, 7); ctx.fill(); }
+    cols.forEach((c, i) => groundMark('ring',e.x,e.y,(isB?64+i*5:24 + i*4)*e.scale,(isB?21:9 + i*1.5)*e.scale,c)); }
+  if ((e.elite || isB) && fieldActive) groundMark('glow',e.x,e.y,isB?125:62,0,isB?BOSS.aura:'#A89F96',.5);
+  else if (e.elite || isB) { const col = isB ? BOSS.aura : '#A89F96'; const g = ctx.createRadialGradient(e.x, e.y-30, 4, e.x, e.y-30, isB?120:55); g.addColorStop(0, col+'55'); g.addColorStop(1, col+'00'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y-30, isB?120:55, 0, 7); ctx.fill(); }
   const attacking = e.wind > 0 || (isB && e.attack);
   const frame = attacking ? 2 + (Math.floor(e.anim*6) % 2) : Math.floor(e.anim*4) % 2;
   const eart = isB ? ART[S.act === 2 ? 'boss_matriarch_vespera' : 'boss_warden_malakor'] : ART[e.id];
@@ -2674,12 +2676,38 @@ function worldRig(id,owner){
   if(!m.isSkinnedMesh)return;
   m.frustumCulled=false;rig=m.skeleton.bones;
   const color=m.material.userData.base;
-  m.material=m.material.clone();m.material.userData.base=color.clone()
+  m.material=m.material.u?sculptMaterial(m.material):m.material.clone();m.material.userData.base=color.clone()
  });
  for(const [key,c] of Object.entries(source.clips)){
   const action=mixer.clipAction(c.getClip());action.play();action.paused=true;clips[key]=action
  }
  const entry={id,root,rig,mixer,clips};liveRigs.set(owner,entry);return entry
+}
+// A round mark under a figure: its shadow, a ring or a glow. In the 3D world it lies on the ground, so the figure stands over it.
+function groundMark(kind,x,y,w,h,color,alpha=1,turn=0){
+ if(!fieldActive||!landscape){
+  if(kind==='glow'||kind==='rune')return false;
+  ctx.save();ctx.globalAlpha*=alpha;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,7);
+  if(kind==='shade'){ctx.fillStyle=color;ctx.fill()}else{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke()}
+  ctx.restore();return true
+ }
+ const {T}=stage,pool=stage.marks??={used:0,list:[],maps:{},flat:new T.PlaneGeometry(2,2).rotateX(-Math.PI/2)};
+ const map=pool.maps[kind]??=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  if(kind==='ring'){g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.arc(64,64,57,0,7);g.stroke()}
+  else if(kind==='rune'){
+   c.width=c.height=256;g.translate(128,128);g.strokeStyle=g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=6;
+   for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.lineWidth=5;g.beginPath();g.arc(0,0,104,0,.57);g.stroke();g.lineWidth=2;g.beginPath();g.arc(0,0,86,.1,.7);g.stroke();g.fillRect(108,-3,14,6)}
+  }
+  else{const f=g.createRadialGradient(64,64,4,64,64,63);for(const [k,a] of kind==='shade'?[[0,1],[.5,.85],[.8,.3],[1,0]]:[[0,1],[.45,.45],[1,0]])f.addColorStop(k,`rgba(255,255,255,${a})`);g.fillStyle=f;g.fillRect(0,0,128,128)}
+  return new T.CanvasTexture(c)
+ })();
+ const m=pool.list[pool.used]??=new T.Mesh(pool.flat,new T.MeshBasicMaterial({transparent:true,depthWrite:false}));pool.used++;
+ if(m.material.map!==map){m.material.map=map;m.material.needsUpdate=true}
+ const blend=kind==='glow'||kind==='rune'?T.AdditiveBlending:T.NormalBlending;
+ if(m.material.blending!==blend){m.material.blending=blend;m.material.needsUpdate=true}
+ m.material.color.set(color);m.material.opacity=alpha;
+ const k=kind==='shade'?1.35:1;m.position.set(x,1.4,y*DEPTH);m.scale.set(w*k,1,w*k*(kind==='rune'?1:.85));m.rotation.y=-turn;landscape.actors.add(m);return true
 }
 function placeWorldActor(root,x,y,h,look,alpha,lift=0){
  const unit=h/1.74;
@@ -2689,7 +2717,8 @@ function placeWorldActor(root,x,y,h,look,alpha,lift=0){
   if(m.isMesh&&m.material){
    const fade=alpha<.999;
    if(m.material.transparent!==fade){m.material.transparent=fade;m.material.needsUpdate=true}
-   m.material.opacity=alpha
+   m.material.opacity=alpha;
+   if(m.material.u)m.material.alphaTest=m.material.u.cut*alpha // keep cut cloth edges while a figure fades
   }
  });
  landscape.actors.add(root)
@@ -2965,7 +2994,7 @@ function buildLand(key){
  const shapes={box:new T.BoxGeometry(),round:new T.CylinderGeometry(1,1,1,10),cone:new T.ConeGeometry(1,1,8),lamp:new T.OctahedronGeometry(1),shadow:new T.CircleGeometry(1,16).rotateX(-Math.PI/2)};
  for(const [type,list] of batches){
   const mat=type==='shadow'?new T.MeshBasicMaterial({transparent:true,opacity:.4,depthWrite:false}):type==='lamp'?new T.MeshBasicMaterial():new T.MeshLambertMaterial({flatShading:true,map:grain});
-  if(type!=='shadow'&&type!=='lamp'){
+  if(type!=='shadow'){
    // Cut an aperture in foreground objects while the hero passes behind them.
    mat.onBeforeCompile=shader=>{
     shader.uniforms.focus={value:focus};
@@ -2988,8 +3017,8 @@ function beginLand(){
  const key=[S.zone,S.act===2,S.gateOpen,S.fontsLeft,S.act===2&&S.phase==='done',BEACONS.map(b=>+b.lit).join('')].join('/');
  try{
   if(landscape?.key!==key){releaseLand();landscape=buildLand(key)}
-  tickLand();
-  landscape.actors.clear();landscape.small.count=0;
+  tickLand();warmFoes();
+  landscape.actors.clear();landscape.small.count=0;if(stage.marks)stage.marks.used=0;
   const {camera,focus}=landscape;
   focus.set(S.p.x,0,S.p.y*DEPTH);
   const x=S.cam.x+W/zoom/2,y=(S.cam.y+H/zoom/2)*DEPTH;
@@ -3455,7 +3484,12 @@ function spiritPet(m){
 const models = new Map();let poseFrames = new WeakMap();
 // Painted front view, driven by a seven-bone relief rig. Keep the exact paint while streaming.
 const effigies=new Map(), portraits=new WeakMap();
-let equipmentView=false;
+let equipmentView=true;
+// What the hero shows: 'class' (the whole class outfit), 'worn' (only the pieces that are equipped) or 'painted' (the old flat pictures).
+const VIEWS={class:'Class armour',worn:'Worn gear',painted:'Painted'};
+let heroView='class';
+function setView(v){heroView=VIEWS[v]?v:'class';equipmentView=heroView!=='painted';if(S)S.view=heroView;return heroView}
+function nextView(){const k=Object.keys(VIEWS);return setView(k[(k.indexOf(heroView)+1)%k.length])}
 function mountRelief(obj){
  const {T}=stage,geo=obj.geometry,P=geo.attributes.position,ix=[],wt=[],bones=[];
  for(const [x,y] of [[0,0],[0,.39],[0,.78],[-.1,.42],[.1,.42],[-.13,.71],[.13,.71]]){
@@ -3477,7 +3511,7 @@ function mountRelief(obj){
  return {scene,cam,bones}
 }
 function likeness(id,o,x,y,h,t,flip=false,alpha=1){
- const im=ART[id];if(equipmentView||!im||o===S?.p&&arms())return false;
+ const im=ART[id];if(!im||o===S?.p&&arms()||equipmentView&&!paintFirst(id,o))return false;
  if(o!==CREATOR&&!onCamera(o))return true;
  if(phase3D==='ready'&&!effigies.has(id)){
   effigies.set(id,null);
@@ -3543,12 +3577,13 @@ function actorModel(id){
   if(phase3D!=='ready')return null;
   if(!models.has(id)){
     models.set(id,null);
-    stage.loader.loadAsync((id.startsWith('cast_')?'assets/act1_cast/'+id.slice(5):id.startsWith('foe_')?'assets/foes3d/'+id.slice(4):'assets/heroes3d/'+id)+'.glb').then(glb=>{
+    stage.loader.loadAsync((id.startsWith('foe:')?SCULPT+'foe_'+id.slice(4):id.startsWith('cast_')?'assets/act1_cast/'+id.slice(5):id.startsWith('foe_')?'assets/foes3d/'+id.slice(4):'assets/heroes3d/'+id)+'.glb').then(glb=>{
       const root=glb.scene, mixer=new stage.T.AnimationMixer(root), clips={};
       root.traverse(o=>{
         if(!o.isSkinnedMesh)return;
         o.frustumCulled=false;
-        o.material.metalness=Math.min(.23,o.material.metalness);
+        if(id.startsWith('foe:'))o.material=sculptMaterial(o.material);
+        else o.material.metalness=Math.min(.23,o.material.metalness);
         o.material.userData.base=o.material.color.clone();
       });
       for(const clip of glb.animations){
@@ -3558,9 +3593,134 @@ function actorModel(id){
       let rig;
       root.traverse(m=>{if(m.isSkinnedMesh)rig=m.skeleton.bones});
       models.set(id,{root,mixer,clips,rig});
-    }).catch(e=>console.warn('Painted fallback for '+id,e));
+    }).catch(e=>{models.set(id,false);console.warn('Painted fallback for '+id,e)});
   }
   return models.get(id);
+}
+// ---------------------------------------------------------------------------
+// Sculpted figures (assets/sculpt): solid people, enemies and beasts that turn to face where they go.
+// A hero is one body, one outfit file with five removable pieces, and the weapon in hand, all on the body's skeleton.
+// The recipes that make the files are kept with the other art tools; see AGENTS.md.
+const SCULPT='assets/sculpt/',sculpts=new Map(),dressed=new WeakMap(),BROAD=/paladin|templar|marauder/;
+const heading=(dx,dy)=>Math.atan2(dx,dy*DEPTH);
+const FOE_FILES={boss_warden_malakor:'boss',boss_matriarch_vespera:'vespera',hearthkeeper_ilsa:'hearth',scout_teodric:'scout',quartermaster_hale:'quarter',acolyte_wren:'acolyte'};
+const foeSculpt=id=>'foe:'+(FOE_FILES[id]||id);
+function sculpt(name){ // the file, null while it loads, false if it is missing
+ if(phase3D!=='ready')return null;
+ if(!sculpts.has(name)){
+  sculpts.set(name,null);
+  stage.loader.loadAsync(SCULPT+name+'.glb').then(g=>{g.scene.traverse(m=>{if(m.isMesh)m.frustumCulled=false});sculpts.set(name,g)})
+   .catch(e=>{sculpts.set(name,false);console.warn('No sculpted '+name,e)})
+ }
+ return sculpts.get(name)
+}
+// True while the painting should stand in: 3D is still starting, has failed, or this figure is on its way.
+function paintFirst(id,o){
+ if(phase3D==='loading')return true;
+ if(phase3D!=='ready')return heroView!=='worn';
+ if(o===S?.p)return heroRig(o,S.look)===null;
+ if(o===CREATOR)return heroRig(o,resolveLook(o.look))===null;
+ return !castIds.includes(id)&&!FOE_FILES[id]&&!ENEMIES[id]?false:actorModel(foeSculpt(id))===null
+}
+// A dim overcast sky with one pale light in it, for metal and wet leather to mirror.
+function skyLight(){
+ const {T}=stage,w=128,h=64,d=new Uint16Array(w*h*4),half=T.DataUtils.toHalfFloat;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const up=y/(h-1)*2-1,a=x/w*Math.PI*2,lamp=Math.exp(-((up-.55)**2)*16-(Math.sin((a-2.2)/2)**2)*9)*3.4,edge=Math.exp(-up*up*26)*.42;
+  const v=up<0?.11+.12*(1+up):.42+.3*up;
+  d.set([half(v*.94+edge*1.1+lamp),half(v+edge+lamp*.95),half(v*1.14+edge*.86+lamp*.86),half(1)],(y*w+x)*4)
+ }
+ const t=new T.DataTexture(d,w,h,T.RGBAFormat,T.HalfFloatType);
+ t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t
+}
+// Baked colour, plus a tint (accent, rarity, spirit) and a flash (hit, frozen) that work on any texture.
+function sculptMaterial(src){
+ const {T}=stage,m=src.clone(),hair=src.name.startsWith('hair:'),u={uTop:{value:9},uRim:{value:.16},uTint:{value:new T.Vector4(1,1,1,0)},uFlash:{value:new T.Color(0)},cut:src.u?.cut??src.alphaTest};
+ m.envMap=stage.sky??=skyLight();m.envMapIntensity=.95;m.u=u;
+ m.onBeforeCompile=s=>{
+  s.uniforms.uTint=u.uTint;s.uniforms.uFlash=u.uFlash;s.uniforms.uRim=u.uRim;
+  s.fragmentShader='uniform vec4 uTint;uniform vec3 uFlash;uniform float uRim;\n'+s.fragmentShader
+   .replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,uTint.rgb*(dot(diffuseColor.rgb,vec3(.3,.59,.11))*2.4+.015),uTint.a);')
+   .replace('#include <opaque_fragment>','float edge=1.-clamp(dot(normal,geometryViewDir),0.,1.);\noutgoingLight+=uFlash+uRim*edge*edge*edge*vec3(.8,.9,1.);\n#include <opaque_fragment>');
+  if(!hair)return;
+  s.uniforms.uTop=u.uTop;
+  s.vertexShader='varying float vRest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vRest=position.y;');
+  s.fragmentShader='uniform float uTop;varying float vRest;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vRest>uTop)discard;\n#include <map_fragment>')
+ };
+ m.customProgramCacheKey=()=>hair?'sculpt-hair':'sculpt';return m
+}
+function tintTo(u,color,amount){
+ if(!color||!amount){u.uTint.value.w=0;return}
+ const c=stage.ink??=new stage.T.Color();c.set(color);u.uTint.value.set(c.r,c.g,c.b,amount)
+}
+function flash(u,hit,frozen){u.uFlash.value.setRGB(...hit?[.34,.09,.04]:frozen?[.03,.13,.26]:[0,0,0])}
+function heroRig(o,look){
+ if(phase3D!=='ready')return null;
+ const cls=o===CREATOR?o.clsId:S.clsId,sex=look?.body==='Feminine'?'f':'m',name=cls+'_'+sex;
+ let v=dressed.get(o);if(v?.name===name)return v;
+ const B=sculpt('body_'+sex+(BROAD.test(cls)?'w':'')),F=sculpt(name);
+ if(B===false||F===false)return false;
+ if(!B||!F)return null;
+ const {T}=stage,root=stage.clone(B.scene),meshes=[],clips={};let skeleton;
+ root.traverse(m=>{if(m.isSkinnedMesh){skeleton??=m.skeleton;m.bind(skeleton,m.bindMatrix);m.material=sculptMaterial(m.material);meshes.push(m)}});
+ F.scene.traverse(p=>{
+  if(!p.isSkinnedMesh)return;
+  const m=new T.SkinnedMesh(p.geometry,sculptMaterial(p.material));m.bind(skeleton,p.bindMatrix);meshes.push(m)
+ });
+ for(const m of meshes){m.frustumCulled=false;if(!m.parent)root.add(m)}
+ const mixer=new T.AnimationMixer(root);
+ for(const clip of B.animations){const a=mixer.clipAction(clip);a.play();a.paused=true;clips[clip.name]=a}
+ if(v)for(const m of v.meshes)m.material.dispose();
+ v={name,root,mixer,clips,rig:skeleton.bones,meshes,parts:[],solid:true};dressed.set(o,v);return v
+}
+// Shows the outfit pieces and hides whatever they cover. An empty slot leaves linen or skin in "Worn gear".
+const COVERED={torso:'chest',arms:'chest',legs:'chest',hands:'gloves',feet:'boots'},SKIN0='#dab491',HAIR0='#7a5638',HAIR_LINE={sorceress:9,mercenary:1.708}; // headpieces that show hair, and up to what height
+function dressHero(v,o,look){
+ const live=o===S?.p,gear=live?S.gear:{},{T}=stage,rim=live?.3:.14,line=HAIR_LINE[v.name.slice(0,-2)];
+ const on=s=>(!live||heroView!=='worn'||!!gear[s])&&!(s==='helm'&&live&&S.helmOff);
+ const dye=(m,to,from)=>{const c=m.material.color.set(to||from),b=stage.ink??=new T.Color();b.set(from);c.setRGB(c.r/b.r,c.g/b.g,c.b/b.b)};
+ for(const m of v.meshes){
+  const [kind,part]=m.material.name.split(':'),u=m.material.u;
+  if(kind==='skin'){m.visible=part==='head'||!on(COVERED[part]);dye(m,look.skin,SKIN0)}
+  else if(kind==='linen'){m.visible=!on('chest');m.material.color.set('#a79f8c')}
+  else if(kind==='hair'){m.visible=part===look.hair&&(!!line||!on('helm'));u.uTop.value=on('helm')&&line||9;dye(m,look.hairColor,HAIR0)}
+  else if(kind!=='eyes'){
+   m.visible=on(kind);
+   const it=gear[kind],accent=look.accent?.startsWith('#')&&kind==='cloak';
+   if(accent)tintTo(u,look.accent,.7);
+   else tintTo(u,it?.rarity.color,it?.rarity.tier>1?.1+.025*it.rarity.tier:0)
+  }
+  u.uRim.value=u.cut?rim*.25:rim;flash(u,o.hit>0,o.st?.frozen>0)
+ }
+}
+// Puts the sculpted weapon in the hand. False while its file loads, so the old one stays until then.
+function holdSculpt(actor,weapon,live,code){
+ const fam=weapon?.fam,G=fam&&sculpt('weapon_'+fam);
+ if(G===null)return false;
+ for(const w of actor.parts){w.removeFromParent();w.traverse(m=>m.material?.dispose())}
+ actor.parts=[];actor.gearCode=code;
+ if(!G||live&&fam==='spear'&&arms()?.poles.length)return true; // the spear is planted in the ground
+ const glow=weapon.rarity?.tier>1?weapon.rarity.color:'#ffb868',k=1+Math.min(weapon.up||0,10)*.016;
+ for(const hand of /daggers|claws|gauntlets/.test(fam)?[10,17]:[17]){
+  const w=G.scene.clone(true);
+  w.traverse(m=>{if(!m.isMesh)return;m.material=sculptMaterial(m.material);if(m.material.emissiveMap){m.material.emissive.set(glow);m.material.emissiveIntensity=1.5}});
+  w.scale.setScalar(k);if(hand===10)w.scale.x=-k;
+  if(live&&arms()?.giant>S.t)w.scale.multiply(new stage.T.Vector3(2.2,3,2.2));
+  actor.rig[hand].add(w);actor.parts.push(w)
+ }
+ return true
+}
+// Fetch the enemies of this map one after another once the hero is standing, so the first fight does not wait for them.
+let warming=0;
+function warmFoes(){
+ if(!equipmentView||phase3D!=='ready'||performance.now()<warming||!dressed.has(S.p))return;
+ warming=performance.now()+350;
+ const ids=S.zone==='refuge'?[...REFUGE.npcs.map(n=>n.id),...(S.roadEnemies||[]).map(e=>e.id)]:[...S.enemies.map(e=>e.id),...(S.act===2?[]:['oswin'])];
+ for(const id of [...ids,S.act===2?'vespera':'boss']){
+  if(id==='font')continue;
+  const m=actorModel(foeSculpt(id==='boss'&&S.act===2?'vespera':id));
+  if(m===null)return
+ }
 }
 function perform(p,name,angle,duration){
   p.motion={name,angle,start:S.t,duration};
@@ -3573,13 +3733,13 @@ function advancePose(o,dt,x,y){
   o.runMix=(o.runMix||0)+((moving?clamp((v-92)/48,0,1):0)-(o.runMix||0))*blend;
   if(moving)o.stride=((o.stride||0)+d/(62*(1.36+.98*o.runMix)))%1;
   if(o.motion && S.t-o.motion.start>=o.motion.duration)o.motion=null;
-  const aim=o.dodgeT>0?Math.atan2(o.dodgeDir.x,o.dodgeDir.y):o.motion?Math.PI/2-o.motion.angle:moving?Math.atan2(dx,dy):o.yaw??-.32;
+  const aim=o.dodgeT>0?heading(o.dodgeDir.x,o.dodgeDir.y):o.motion?heading(Math.cos(o.motion.angle),Math.sin(o.motion.angle)):moving?heading(dx,dy):o.yaw??-.32;
   o.yaw??=-.32;
   o.yaw+=Math.atan2(Math.sin(aim-o.yaw),Math.cos(aim-o.yaw))*(1-Math.exp(-dt*(o.motion?36:17)));
   if(o.spin>0)o.yaw=(o.spinAngle=(o.spinAngle??o.yaw)+dt*14);else o.spinAngle=null;
 }
 function drawModel(id,o,x,y,h,time,look={},alpha=1){
-  const actor=worldRig(id,o);
+  const hero=(o===S?.p||o===CREATOR)&&heroRig(o,look),actor=hero||worldRig(id,o);
   if(!actor||stage.renderer.getContext().isContextLost())return false;
   const {renderer,camera,scene}=stage,{root,clips,mixer}=actor;
   let cache=poseFrames.get(o);
@@ -3590,7 +3750,7 @@ function drawModel(id,o,x,y,h,time,look={},alpha=1){
   const act=o.motion, travel=o.travel||0,run=o.runMix||0;
   const tick=Math.floor(time*(o===S?.p||o===CREATOR?(act||travel>.02?36:15):(act||travel>.02?22:9)));
   const equipment=(o===S?.p||o===CREATOR&&o)?equipModel(actor,o,look):'';
-  const stamp=[fieldActive,tick,id,equipment,look.accent,look.skin,look.hairColor,o===S?.p&&S.helmOff,o.hit>0,act?.start,o.clip].join('/');
+  const stamp=[fieldActive,tick,id,!!hero,hero&&heroView,look.hair,o.st?.frozen>0,equipment,look.accent,look.skin,look.hairColor,o===S?.p&&S.helmOff,o.hit>0,act?.start,o.clip].join('/');
   if(cache.stamp!==stamp){
     let u=act?clamp((time-act.start)/act.duration,0,1):0;
     if(act?.contact)u=u<act.contact? .39*u/act.contact:.39+.61*(u-act.contact)/(1-act.contact);
@@ -3624,7 +3784,7 @@ function drawModel(id,o,x,y,h,time,look={},alpha=1){
       if(act.art==='brace'){b[15].rotation.z+=.4*k;b[1].rotation.x+=.18*k}
     }
     const base=LOOKS[id.slice(0,-2)]?.palette[0];
-    root.traverse(m=>{
+    if(hero)dressHero(hero,o,look);else root.traverse(m=>{
       if(!m.isSkinnedMesh)return;
       const mat=m.material;
       const live=o===S?.p,zone=mat.name.split(':')[0],item=live?S.gear[zone]:null;
@@ -3666,6 +3826,7 @@ function equipModel(actor,owner,look){
   const weapon=live?S.equipped:{fam:CLASSES[owner.clsId]?.favored};
   const code=[weapon?.fam,live&&arms()?.poles.length,live&&arms()?.giant>S.t,weapon?.id,weapon?.up,live&&S.helmOff,...Object.keys(ARMOR).map(k=>gear[k]&&gear[k].id+':'+gear[k].up)].join('/');
   if(actor.gearCode===code){owner.gearVisual=code;return code}
+  if(actor.solid)return holdSculpt(actor,weapon,live,code)?owner.gearVisual=code:'';
   const rig=actor.rig;
   if(!rig)return '';
   for(const m of actor.parts||[]){m.removeFromParent();m.geometry.dispose();m.material.dispose()}
@@ -3833,7 +3994,7 @@ function equipModel(actor,owner,look){
 
 function drawPlayer() {
   const p = S.p, img = IMG['cls_'+S.clsId];
-  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 22, 8, 0, 0, 7); ctx.fill();
+  groundMark('shade',p.x,p.y,22,8,'#000',.45);
   const anims = { idle:[0,1], walk:[2,3], attack:[4,5], skill:[6,7] };
   const fr = anims[p.anim] || anims.idle, speed = p.anim === 'walk' ? 7 : p.anim === 'idle' ? 2.5 : 8;
   const frame = fr[Math.floor(p.animT*speed) % 2];
@@ -3852,7 +4013,7 @@ function drawPlayer() {
   // Replace with per-family weapon sprites once the models exist.
   if (!hart || S.spriteHero) drawHeldWeapon(p);
   }
-  if (p.buffs.might || p.buffs.blood || p.buffs.haste) { const c = p.buffs.might ? '#ffb347' : p.buffs.blood ? '#c0283a' : '#5fb37a'; ctx.strokeStyle = c + '88'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y, 28, 10, 0, 0, 7); ctx.stroke(); }
+  if (p.buffs.might || p.buffs.blood || p.buffs.haste) { const c = p.buffs.might ? '#ffb347' : p.buffs.blood ? '#c0283a' : '#5fb37a'; groundMark('ring',p.x,p.y,28,10,c,.7); }
 }
 // ---- Ashfall Refuge: Act I hub town (zone design: data/world_regions.json act_1_ashfall_refuge, by Codex)
 const REFUGE = { w:1800, h:1400, waypoint:{ x:270, y:700 }, hearth:{ x:1296, y:560 }, exit:{ x:1620, y:700 },
@@ -3906,7 +4067,7 @@ function refugeDrawables(draw) {
 
 
 
-  for (const n of REFUGE.npcs) draw.push({ y:n.y, f:() => { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(n.x, n.y, 20, 7, 0, 0, 7); ctx.fill();
+  for (const n of REFUGE.npcs) draw.push({ y:n.y, f:() => { groundMark('shade',n.x,n.y,20,7,'#000',.42);
     const nart = ART[{ hearth:'hearthkeeper_ilsa', scout:'scout_teodric', quarter:'quartermaster_hale', acolyte:'acolyte_wren' }[n.id]];
     const solid=likeness(({hearth:'hearthkeeper_ilsa', scout:'scout_teodric', quarter:'quartermaster_hale', acolyte:'acolyte_wren'})[n.id],n,n.x,n.y,108,S.t,n.x>S.p.x)||drawCast(n.id,n,true)||n.id==='acolyte'&&drawModel('detail_acolyte_wren',n,n.x,n.y,108,S.t);
     if(!solid && nart) drawRig(nart, n.id, n, n.x, n.y, 108, n.x > S.p.x);
@@ -3982,15 +4143,15 @@ function openCreator(clsId) {
     <div class="crow" id="motionPreview" style="justify-content:space-between"><button id="prevPose" aria-label="Previous animation">◀</button><span id="poseLabel" style="text-align:center;color:#e6c27a">Idle</span><button id="nextPose" aria-label="Next animation">▶</button></div></div>
     <div style="flex:1">${row('body','Body')}${row('build','Build')}${row('skin','Skin')}${row('hair','Hair')}${row('hairColor','Hair colour')}${row('scar','Scar')}${row('accent','Accent colour')}
     <div class="crow"><span>Name</span><input id="cname" maxlength="18" value="" placeholder="${esc(c.name)}" style="flex:1;background:#0e1017;color:#eee;border:1px solid #2a2d36;padding:4px"></div></div></div>
-    <p class="muted" style="font-size:12px">${esc(L.silhouette || '')} · ${esc(L.helm || '')} · ${esc(L.armour || '')}. <button id="viewMode" class="btn"></button> Appearance controls and gear changes show in Equipment view.</p>
+    <p class="muted" style="font-size:12px">${esc(L.silhouette || '')} · ${esc(L.helm || '')} · ${esc(L.armour || '')}. <button id="viewMode" class="btn"></button> Skin, hair and accent changes show in 3D. Hair shows when the helm is off (H).</p>
     <div style="display:flex;gap:8px"><button class="btn" id="cRand">Randomise</button><button class="btn" id="cBack">Back</button><button class="btn" id="cGo" style="flex:1">Begin</button></div>`;
   if (!document.getElementById('creatorCss')) document.head.insertAdjacentHTML('beforeend', '<style id="creatorCss">.crow{display:flex;align-items:center;gap:8px;margin:5px 0}.crow span{width:96px;color:#8e9297;font-size:13px}.crow b{flex:1;text-align:center;font-size:13px}.crow button{background:#1c1f27;color:#e6c27a;border:1px solid #2a2d36;border-radius:4px;width:28px;cursor:pointer}</style>');
   const show = () => { for (const k in LOOK_OPTS) { const v = LOOK_OPTS[k][CREATOR.look[k]]; const el = document.getElementById('cv_' + k);
       el.innerHTML = String(v).startsWith('#') ? `<span style="display:inline-block;width:40px;height:12px;background:${v};border:1px solid #555"></span>` : esc(v); } drawCreatorPreview(); };
   card.querySelectorAll('.crow button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, n = LOOK_OPTS[k].length; CREATOR.look[k] = (CREATOR.look[k] + +b.dataset.d + n) % n; show(); });
   const mode=document.getElementById('viewMode');
-  const syncView=()=>mode.textContent=equipmentView?'Equipment':'Painted';
-  mode.onclick=()=>{equipmentView=!equipmentView;syncView();show()};syncView();
+  const syncView=()=>mode.textContent=equipmentView?'3D':'Painted';
+  mode.onclick=()=>{setView(equipmentView?'painted':'class');syncView();show()};syncView();
   const previews=['Idle','Walk','Run','Attack','Cast','Shoot','Slam'];
   CREATOR.clip='Idle';
   for(const [id,step] of [['prevPose',-1],['nextPose',1]]) document.getElementById(id).onclick=()=>{
@@ -4123,6 +4284,7 @@ function sweepFx(f,k) {
   ctx.restore();
 }
 function castHalo(p,u) {
+  if(groundMark('rune',p.x,p.y,40+u*22,14,'#ffe29b',Math.sin(Math.PI*u)*.9,u*1.6))return;
   ctx.save();ctx.translate(p.x,p.y-43-(p.hop||0));ctx.rotate(u*1.6);
   ctx.globalAlpha=Math.sin(Math.PI*u)*.85;ctx.strokeStyle='#ffe29b';ctx.lineWidth=1.5;
   for(let i=0;i<8;i++){
@@ -4287,7 +4449,9 @@ function drawFx(f) {
   }
   else if (f.type === 'bolt') { ctx.strokeStyle = f.color||'#bfe4ff'; ctx.shadowColor = f.color||'#5cb8ff'; ctx.shadowBlur = 14; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x1, f.y1); const n = 6; for (let i = 1; i < n; i++) ctx.lineTo(f.x1 + (f.x2-f.x1)*i/n + rnd(-12,12), f.y1 + (f.y2-f.y1)*i/n + rnd(-12,12)); ctx.lineTo(f.x2, f.y2); ctx.stroke(); ctx.shadowBlur = 0; }
   else if (f.type === 'spark') { ctx.fillStyle = f.color; ctx.fillRect(f.x-2, f.y-2, 4, 4); }
-  else if(f.type==='ghost'&&poseFrames.has(S.p)){
+  else if(f.type==='ghost'&&fieldActive){ // a streak of wind where the hero was, not a second picture of them
+    ctx.globalAlpha=.16*(1-k);ctx.fillStyle='#dfe8f5';ctx.beginPath();ctx.ellipse(f.x,f.y-52,17,50,0,0,7);ctx.fill();
+  }else if(f.type==='ghost'&&poseFrames.has(S.p)){
     ctx.globalAlpha=.21*(1-k);ctx.drawImage(poseFrames.get(S.p).c,f.x-106,f.y-171,212,212);
   }else if(f.type==='ghost'){const im=equipmentView?heroDesign(S.clsId,S.look,!S.helmOff).body:heroArt(S.clsId,S.look);if(im){ctx.globalAlpha=.22*(1-k);const w=123*im.width/im.height;ctx.drawImage(im,f.x-w/2,f.y-123,w,123)}}
   ctx.globalAlpha = 1; ctx.restore();
@@ -4309,8 +4473,8 @@ function drawHUD() {
   ui('playTools').classList.toggle('hidden',!panelEl.classList.contains('hidden')||!invEl.classList.contains('hidden'));
 
   // portrait + level
-  const por=(!equipmentView&&heroArt(S.clsId,S.look))||heroDesign(S.clsId,S.look).badge||IMG["por_"+S.clsId];
-  if (por) { ctx.save(); ctx.beginPath(); ctx.arc(44, 44, 30, 0, 7); ctx.clip(); if(!equipmentView){const w=Math.min(por.width,por.height*.4);ctx.drawImage(por,(por.width-w)/2,0,w,w,14,14,60,60)}else ctx.drawImage(por,14,14,60,60); ctx.restore(); }
+  const paint=heroArt(S.clsId,S.look),por=paint||heroDesign(S.clsId,S.look).badge||IMG["por_"+S.clsId];
+  if (por) { ctx.save(); ctx.beginPath(); ctx.arc(44, 44, 30, 0, 7); ctx.clip(); if(paint){const w=Math.min(por.width,por.height*.4);ctx.drawImage(por,(por.width-w)/2,0,w,w,14,14,60,60)}else ctx.drawImage(por,14,14,60,60); ctx.restore(); }
   ctx.strokeStyle = '#c89b3c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(44, 44, 31, 0, 7); ctx.stroke();
   ctx.textAlign = 'left'; ctx.fillStyle = '#c89b3c'; ctx.font = '16px Georgia'; ctx.fillText(S.heroName||C.name, 86, 38);
   ctx.fillStyle = '#938c80'; ctx.font = '12px system-ui'; ctx.fillText(`Level ${p.level} · ${S.equipped ? S.equipped.name : ''}`, 86, 56);
@@ -4895,7 +5059,7 @@ function resumeHero(d){
  newGame(d.clsId);
  Object.assign(S,d,{paused:false,worldOpen:false,bigMap:false,over:false,hitstop:0,talked:{}});
  if(!d.chronicle)S.chronicle={kills:S.act===2?25+(S.kills||0):S.kills,boss:S.act===2?1+Number(S.phase==='done'):Number(S.phase==='done'),font:S.act===2?3-(S.fontsLeft||0):0};
- restoreBook();equipmentView=!!S.equipmentView;
+ restoreBook();setView(S.view);delete S.equipmentView;
  if(S.act===2){
   Object.assign(BOSS,S.actBoss||ACT2.boss);S._nave=null;
   S.fontsLeft=S.enemies.filter(e=>e.id==='font'&&!e.dead).length;
@@ -4981,7 +5145,7 @@ function tracer(s){
  ctx.strokeStyle=g;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(s.x,s.y);ctx.stroke();glow(s.x,s.y,18,s.color||'#ffca85',.52);ctx.restore()
 }
 // Runtime for the workshop GLBs. Armour segments use one rigid influence per triangle.
-function drawDetail(id,o,x,y,h,time,look={},alpha=1,hit=false){
+function drawDetail(id,o,x,y,h,time,look={},alpha=1,hit=false,ghost=null,frozen=false){
   const actor=worldRig(id,o);
   if(!actor||stage.renderer.getContext().isContextLost())return false;
   const {renderer,camera,scene}=stage,{root,clips,mixer}=actor;
@@ -4991,7 +5155,7 @@ function drawDetail(id,o,x,y,h,time,look={},alpha=1,hit=false){
     cache={c,g:c.getContext('2d',{willReadFrequently:true})};poseFrames.set(o,cache);
   }
   o.renderedModel=id;
-  const stamp=[fieldActive,Math.floor(time*(o.pose==='Idle'?15:36)),id,o.pose,hit,look.build].join('/');
+  const stamp=[fieldActive,Math.floor(time*(o.pose==='Idle'?15:36)),id,o.pose,hit,frozen,look.build].join('/');
   if(cache.stamp!==stamp){
     for(const [name,action] of Object.entries(clips)){
       const layer=o.layers.find(l=>l[0]===name);
@@ -4999,7 +5163,7 @@ function drawDetail(id,o,x,y,h,time,look={},alpha=1,hit=false){
       action.time=action.getClip().duration*(layer?.[1]||0);
     }
     mixer.update(0);root.rotation.y=o.yaw??-.32;
-    root.traverse(m=>{if(m.isSkinnedMesh)m.material.emissive.setHex(hit?0x85381c:0)});
+    root.traverse(m=>{if(!m.isSkinnedMesh)return;const u=m.material.u;if(!u)return m.material.emissive.setHex(hit?0x85381c:0);flash(u,hit,frozen);tintTo(u,ghost,ghost?.72:0);if(ghost&&!hit)u.uFlash.value.set(ghost).multiplyScalar(.16)});
     if(!fieldActive){if(renderer.domElement.width!==288||renderer.domElement.height!==288)renderer.setSize(288,288,false);    scene.add(root);
     try{renderer.render(scene,camera);cache.g.clearRect(0,0,288,288);cache.g.drawImage(renderer.domElement,0,0)}
     catch(e){phase3D='painted';console.warn('3D rendering disabled',e);return false}
@@ -5024,13 +5188,14 @@ if(typeof document.createElement==='function'){
 function onCamera(o){
  return o.x>S.cam.x-200&&o.x<S.cam.x+W/zoom+200&&o.y>S.cam.y-120&&o.y<S.cam.y+H/zoom+290
 }
-function drawCast(id,o,npc=false){
- if(S.act===2&&id==='boss')return false;
+function drawCast(id,o,npc=false,spirit=null){
+ const sculpted=foeSculpt(S.act===2&&id==='boss'?'vespera':id),solid=equipmentView&&!!actorModel(sculpted);
+ if(!solid&&(spirit||S.act===2&&id==='boss'))return false;
  if(!onCamera(o))return true;
  const model=castModels.get(id);
- if(!model)return false;
+ if(!model&&!solid)return false;
  const boss=id==='boss',fall=o.type==='fallen',big=id==='bone_colossus',beast=id==='mire_arachnid'||id==='blight_wolf';
- const height=(boss?202:big?149:beast?119:102)*(o.scale||1);
+ const height=spirit?.height||(boss?202:big?149:beast?119:solid?108:102)*(o.scale||1);
  let v=playbacks.get(o);
  if(!v||v.session!==S.p){
   v={session:S.p,x:o.x,y:o.y,time:S.t,clock:o.x*.012,yaw:o.yaw??-.42,step:0,travel:0};
@@ -5045,11 +5210,12 @@ function drawCast(id,o,npc=false){
   const a=o.attack,active=a||o.wind>0||o.recover>0,near=npc&&dist(S.p,o)<235;
   if(near&&!v.near)v.welcome=v.clock;
   v.near=near;
-  const target=a?.kind==='slam'?a:S.p;
+  const strike=o.role&&o.target?(o.rate-o.cd)/.42:-1; // a summoned ally follows through after each blow
+  const target=a?.kind==='slam'?a:o.role?o.target||S.p:S.p;
   const facing=a?.a??(active?o.aimA:null);
-  const goal=fall?v.yaw:facing!=null?Math.PI/2-facing:
-   active||near||o.raise>0?Math.atan2(target.x-o.x,target.y-o.y):
-   walking?Math.atan2(dx,dy):npc?-.42:v.yaw;
+  const goal=fall?v.yaw:facing!=null?heading(Math.cos(facing),Math.sin(facing)):
+   active||near||o.raise>0||strike>=0?heading(target.x-o.x,target.y-o.y):
+   walking?heading(dx,dy):npc?-.42:v.yaw;
   v.yaw+=Math.atan2(Math.sin(goal-v.yaw),Math.cos(goal-v.yaw))*(1-Math.exp(-dt*(active?24:10)));
   v.travel+=(Number(walking)-v.travel)*(1-Math.exp(-dt*16));
   if(walking){
@@ -5062,12 +5228,13 @@ function drawCast(id,o,npc=false){
    if(near&&v.clock-v.welcome<1.6){clip='Greet';t=(v.clock-v.welcome)/1.6}
    else if(id==='oswin'&&!near){clip='Work';t=(v.clock/1.47)%1}
   }else if(a){
-   clip=a.kind==='slam'?'Slam':'Attack';
+   clip=a.kind==='slam'?'Slam':a.kind==='pulse'||a.kind==='ring'?'Cast':'Attack';
    t=a.t<a.wind?.39*a.t/a.wind:.39+.61*(a.t-a.wind)/.4
   }else if(o.wind>0||o.recover>0){
    clip=big?'Slam':o.range>100&&!beast?'Cast':'Attack';
    t=o.wind>0?.39*(1-o.wind/(o.range>100?.45:.35)):.39+.61*(1-o.recover/.29)
   }else if(o.raise>0){clip='Summon';t=1-o.raise/1.1}
+  else if(strike>=0&&strike<1){clip=o.role==='cast'?'Cast':'Attack';t=.39+.61*strike}
   else if(o.hit>0){clip='Hit';t=1-o.hit/.12}
   t=clamp(t,0,1);
   const weight=fall?1:clip==='Work'?1:clip?Math.min(1,t*9,(1-t)*6):0;
@@ -5080,11 +5247,12 @@ function drawCast(id,o,npc=false){
  v.layers??=[['Idle',0,1]];
  const alpha=fall?clamp((1-o.t/o.life)*3,0,1):1;
  if(o.enraged)glow(o.x,o.y-height*.58,120,'#fa4714',.32+.09*Math.sin(v.clock*8));
- const detail=big?'detail_bone_colossus':id==='acolyte'?'detail_acolyte_wren':null;
+ const detail=solid?sculpted:big?'detail_bone_colossus':id==='acolyte'?'detail_acolyte_wren':null;
   const meshID=detail||(typeof fieldActive!=='undefined'&&fieldActive?'cast_'+id:null);
-  if(meshID&&drawDetail(meshID,v,o.x,o.y,height,v.clock,{},alpha,o.hit>0)){
+  if(meshID&&drawDetail(meshID,v,o.x,o.y,height,v.clock,{},alpha*(spirit?.alpha??1),o.hit>0,spirit?.color,frozen)){
   o.renderedModel=detail||id;o.poseName=v.pose;return true
  }
+ if(!model)return false;
  v.renderedModel=id;o.renderedModel=id;o.poseName=v.pose;
  const f=v.frame??=actorSurface(boss?310:big?228:160);
  const stamp=[v.pose,Math.floor(v.clock*(v.pose==='Idle'?12:30))].join('/');

@@ -36,12 +36,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await page.goto(url);
   await page.locator('#newHero').click();
   await page.locator('#classes .cls').first().click();
-  await page.waitForFunction(()=>CREATOR?.renderedModel?.startsWith('effigy_'));
+  await page.waitForFunction(()=>dressed.get(CREATOR)?.solid&&CREATOR.renderedModel===dressed.get(CREATOR).name);
   await shot('creation');
   await page.locator('#nextPose').click();
   await page.waitForFunction(()=>CREATOR.poseName==='Walk');
   await page.locator('#cGo').click();
-  await page.waitForFunction(()=>S?.p.renderedModel?.startsWith('effigy_'));
+  await page.waitForFunction(()=>dressed.get(S?.p)?.solid&&S.p.renderedModel===dressed.get(S.p).name);
   await sleep(1500);await shot('arrival');
   await page.keyboard.press('j');
   await page.locator('[data-bell="Oswin"]').click();
@@ -67,7 +67,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     }
     return [S.chronicle.active,pressure(),tactic()]
   }));
-  await page.evaluate(()=>{for(const id of Object.keys(ART))likeness(id,S.p,S.p.x,S.p.y,110,S.t)});
+  await page.evaluate(()=>{setView('painted');for(const id of Object.keys(ART))likeness(id,S.p,S.p.x,S.p.y,110,S.t)});
   await page.waitForFunction(()=>[...effigies.values()].filter(Boolean).length===39);
   const sheet=await page.evaluate(()=>{
    const c=surface(910,750),g=c.getContext('2d'),old=ctx;ctx=g;g.fillStyle='#22242b';g.fillRect(0,0,910,750);
