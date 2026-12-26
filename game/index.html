@@ -738,6 +738,12 @@ function placeGroup(cx, cy, n, state) {
     Object.assign(e, { state, pack, home:{ x:e.x, y:e.y }, wanderT:rnd(1, 4), lastHp:e.hp, aggro:e.range > 100 ? 340 : 290 });
   }
 }
+// Put this map's camps in place, once per act and phase. Also called before the first step, so their figures load behind the curtain.
+function settleCamps() {
+  if (S.zone === 'refuge' || !['clear', 'fonts', 'crypt'].includes(S.phase)) return;
+  const key = (S.act || 1) + ':' + S.phase;
+  if (S.campsFor !== key) { S.campsFor = key; populateCamps(); }
+}
 function populateCamps() {
   S.enemies = S.enemies.filter(e => e.id === 'font' || e.isBoss);
   const p = S.p, n = S.act === 2 ? 11 : 13;
@@ -1885,8 +1891,7 @@ function update(dt) {
 
   // spawning
   if (S.zone !== 'refuge' && (S.phase === 'clear' || S.phase === 'fonts' || S.phase === 'crypt')) {
-    const key = (S.act || 1) + ':' + S.phase;
-    if (S.campsFor !== key) { S.campsFor = key; populateCamps(); }
+    settleCamps();
     // occasional wandering patrol, always spawned far away and out of sight — never on top of the player
     S.patrolT = (S.patrolT ?? 25) - dt;
     if (S.patrolT <= 0) { S.patrolT = rnd(35, 55); if (S.enemies.filter(e => !e.dead && e.id !== 'font').length < 14) spawnPatrol(); }
@@ -3654,6 +3659,15 @@ function tintTo(u,color,amount){
  const c=stage.ink??=new stage.T.Color();c.set(color);u.uTint.value.set(c.r,c.g,c.b,amount)
 }
 function flash(u,hit,frozen){u.uFlash.value.setRGB(...hit?[.34,.09,.04]:frozen?[.03,.13,.26]:[0,0,0])}
+// Keep only the last four outfits in memory. An older one is fetched again if it is wanted.
+const wardrobe=[];
+function tidyWardrobe(name){
+ const i=wardrobe.indexOf(name);if(i>=0)wardrobe.splice(i,1);wardrobe.push(name);
+ while(wardrobe.length>4){
+  const old=wardrobe.shift(),g=sculpts.get(old);sculpts.delete(old);
+  g?.scene?.traverse(m=>{if(!m.isMesh)return;m.geometry.dispose();for(const t of Object.values(m.material))if(t?.isTexture)t.dispose()})
+ }
+}
 function heroRig(o,look){
  if(phase3D!=='ready')return null;
  const cls=o===CREATOR?o.clsId:S.clsId,sex=look?.body==='Feminine'?'f':'m',name=cls+'_'+sex;
@@ -3671,7 +3685,7 @@ function heroRig(o,look){
  const mixer=new T.AnimationMixer(root);
  for(const clip of B.animations){const a=mixer.clipAction(clip);a.play();a.paused=true;clips[clip.name]=a}
  if(v)for(const m of v.meshes)m.material.dispose();
- v={name,root,mixer,clips,rig:skeleton.bones,meshes,parts:[],solid:true};dressed.set(o,v);return v
+ v={name,root,mixer,clips,rig:skeleton.bones,meshes,parts:[],solid:true};dressed.set(o,v);tidyWardrobe(name);return v
 }
 // Shows the outfit pieces and hides whatever they cover. An empty slot leaves linen or skin in "Worn gear".
 const COVERED={torso:'chest',arms:'chest',legs:'chest',hands:'gloves',feet:'boots'},SKIN0='#dab491',HAIR0='#7a5638',HAIR_LINE={sorceress:9,mercenary:1.708}; // headpieces that show hair, and up to what height
@@ -3721,6 +3735,37 @@ function warmFoes(){
   const m=actorModel(foeSculpt(id==='boss'&&S.act===2?'vespera':id));
   if(m===null)return
  }
+}
+// While the menu is open, fetch the figures of the newest saved hero, or of the hero being made and the townspeople they will meet.
+let newestHero=null;
+function warmHero(d){
+ if(phase3D!=='ready'||heroView==='painted'||performance.now()<warming)return;
+ warming=performance.now()+350;
+ const sex=d.look?.body==='Feminine'?'f':'m',fam=d.gear?.['weapon'+d.activeSet]?.fam;
+ for(const n of ['body_'+sex+(BROAD.test(d.clsId)?'w':''),d.clsId+'_'+sex,...fam?['weapon_'+fam]:[]])sculpt(n);
+ if(sculpt(d.clsId+'_'+sex)===null)return;
+ for(const e of d.enemies||[])if(!e.dead&&e.id!=='font'&&actorModel(foeSculpt(d.act===2&&e.id==='boss'?'vespera':e.id))===null)return
+}
+// A short dark curtain at the start of a visit, until the hero and the figures in view are ready. Nobody first shows up as a flat picture.
+let curtainFor=null,curtainEnd=0,curtain=0;
+function gathering(now){
+ if(!S){curtainFor=null;const next=CREATOR?{clsId:CREATOR.clsId,look:resolveLook(CREATOR.look),enemies:REFUGE.npcs}:newestHero;if(next)warmHero(next);return false}
+ if(curtainFor!==S.act+S.clsId+S.slot){curtainFor=S.act+S.clsId+S.slot;curtainEnd=now+9000}
+ if(now>curtainEnd)return false;
+ settleCamps();
+ let wait=phase3D==='loading';
+ if(phase3D==='ready'&&heroView!=='painted'){
+  const fam=S.equipped?.fam,near=S.zone==='refuge'?REFUGE.npcs:S.enemies.filter(e=>!e.dead&&e.id!=='font'&&Math.hypot(e.x-S.p.x,e.y-S.p.y)<Math.max(760,W/zoomPref/2+120));
+  if(heroRig(S.p,S.look)===null||fam&&sculpt('weapon_'+fam)===null)wait=true;
+  for(const e of near)if(actorModel(foeSculpt(e.id==='boss'&&S.act===2?'vespera':e.id))===null)wait=true
+ }
+ if(!wait)curtainEnd=0;
+ return wait
+}
+function drawCurtain(dt,held){
+ curtain=held?1:Math.max(0,curtain-dt*2.2);if(!curtain)return;
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=curtain;ctx.fillStyle='#07080b';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.fillStyle='#d8b26a';ctx.font='20px Georgia, serif';ctx.textAlign='center';ctx.fillText('Loading…',cv.width/2,cv.height/2);ctx.restore()
 }
 function perform(p,name,angle,duration){
   p.motion={name,angle,start:S.t,duration};
@@ -4700,7 +4745,8 @@ function loop(now) { if(CREATOR)drawCreatorPreview();
   const dt = Math.min(.12, Math.max(0,(now-last)/1000));last=now;
   if(exiting)return;
   if(S&&menuOpen){if(Math.abs(zoom-zoomPref)>.0001){camera(dt);render()}ambienceTick();globalThis.SND?.tick();requestAnimationFrame(loop);return}
-  if (S && !S.paused && !S.over && panelEl.classList.contains('hidden') && invEl.classList.contains('hidden')) { 
+  const held=gathering(now);
+  if (S && !held && !S.paused && !S.over && panelEl.classList.contains('hidden') && invEl.classList.contains('hidden')) { 
 
 
       // Preserve elapsed time on slow frames without skipping collisions or dialog boundaries.
@@ -4713,7 +4759,7 @@ function loop(now) { if(CREATOR)drawCreatorPreview();
   }
   for (const t of toasts) t.t += dt; for (let i = toasts.length-1; i >= 0; i--) if (toasts[i].t > toasts[i].life) toasts.splice(i, 1);
   if(S&&(S.t>=saveAt||S.saveObjective)&&!saveFailed)checkpoint();
-  render();ambienceTick();globalThis.SND?.tick();
+  render();drawCurtain(dt,held);ambienceTick();globalThis.SND?.tick();
   requestAnimationFrame(loop);
 }
 
@@ -5087,7 +5133,8 @@ function listHeroes(){
  }catch{el.textContent='Browser storage unavailable'}
 
 
- for(const d of list.sort((a,b)=>b.saved-a.saved)){
+ list.sort((a,b)=>b.saved-a.saved);newestHero=list[0]||null;
+ for(const d of list){
   const b=document.createElement('button');b.className='btn';
   b.textContent='Continue  ·  '+(d.heroName||CLASSES[d.clsId].name)+'  ·  Lv '+d.p.level+'  ·  '+saveLocation(d)+'  ·  '+new Date(d.saved).toLocaleString();
   b.onclick=()=>resumeHero(readSlot(String(d.slot))||d);el.append(b)
