@@ -16,7 +16,7 @@ enemies = re.findall(r"^\s+'?(\w+)'?\s*:\s*\{", page[page.index('const ENEMIES =
 assert 'risen_skeleton' in enemies and len(enemies) >= 7, enemies
 
 FOLDERS = ['assets/sculpt', 'assets/effigies', 'assets/act1_cast', 'assets/foes3d', 'assets/heroes3d', 'assets/characters/cut',
-           'assets/classes/sprites', 'assets/classes/portraits', 'assets/items/weapons', 'assets/items/armor',
+           'assets/classes/sprites', 'assets/classes/portraits', 'assets/classes/sculpt', 'assets/items/weapons', 'assets/items/armor',
            'assets/ui/hud', 'assets/ui/items', 'assets/ui/skills', 'assets/act2', 'assets/vendor/three']
 FILES = ['scripts/game_audio.js', 'docs/armoury.html', 'docs/bestiary.html', 'docs/figures.js', 'docs/Covenant.html', 'assets/world/world_ring.svg',
          'assets/enemies/bosses/boss_warden_malakor.png', 'assets/enemies/bosses/boss_matriarch_vespera.png',

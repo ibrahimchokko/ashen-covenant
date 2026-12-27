@@ -25,7 +25,7 @@
   .classes { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; }
   .cls { border:1px solid var(--line); background:#0e1017; padding:12px; cursor:pointer; text-align:left; color:var(--ink); font-family:inherit; transition:border-color .15s, transform .15s; }
   .cls:hover, .cls:focus-visible { border-color:var(--gold); transform:translateY(-2px); outline:none; }
-  .cls img { width:100%; aspect-ratio:1; object-fit:cover; background:#1a1d26; display:block; margin-bottom:10px; }
+  .cls img { width:100%; aspect-ratio:5/6; object-fit:cover; background:#1a1d26; display:block; margin-bottom:10px; }
   .cls b { color:var(--gold); font-weight:normal; font-size:17px; display:block; }
   .cls span { font-family:system-ui,sans-serif; font-size:12px; color:var(--muted); line-height:1.5; display:block; margin-top:4px; }
   .choices { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
@@ -137,7 +137,7 @@
  .rest .hint{font:12px system-ui;color:#b9b6ac}
  .btn.prime{background:#674525;color:#ffe4b6;border-color:#cfa260}
  #title:not(.choosing) #selection,#title.choosing #homeActions,#title.choosing #heroes,#title.choosing #intro{display:none}
- #title:not(.choosing) .card{max-width:850px;padding:clamp(24px,5vw,64px);background:linear-gradient(90deg,#10141a 35%,#10141a55 71%,#10141a22),url(assets/characters/cut/paladin_m.png) 96% center / auto 86% no-repeat,radial-gradient(circle at 77% 42%,#775034,#151821 56%);}
+ #title:not(.choosing) .card{max-width:850px;padding:clamp(24px,5vw,64px);background:linear-gradient(90deg,#10141a 35%,#10141a55 71%,#10141a22),url(assets/classes/sculpt/paladin.webp) 91% center / auto 88% no-repeat,radial-gradient(circle at 77% 42%,#775034,#151821 56%);}
  #title:not(.choosing) h1{font-size:clamp(30px,4.5vw,56px);margin:12px 0;letter-spacing:-1px}
  #homeActions,#intro,#heroes{width:56%}
  #title #heroes{margin:14px 0;max-height:130px}
@@ -2668,7 +2668,7 @@ function groundTile(kind) {
 // The gameplay plane uses map units. The orthographic projection preserves one map pixel
 // in both directions, so picking, navigable footprints and danger markers stay in sync.
 const DEPTH=1/.6;
-let landscape=null,fieldActive=false,worldEnabled=localStorage.getItem('ashfall.world')!=='flat';
+let landscape=null,outgoing=null,fieldActive=false,worldEnabled=localStorage.getItem('ashfall.world')!=='flat';
 const liveRigs=new WeakMap();
 function worldRig(id,owner){
  const source=actorModel(id);
@@ -2714,13 +2714,22 @@ function groundMark(kind,x,y,w,h,color,alpha=1,turn=0){
  m.material.color.set(color);m.material.opacity=alpha;
  const k=kind==='shade'?1.35:1;m.position.set(x,1.4,y*DEPTH);m.scale.set(w*k,1,w*k*(kind==='rune'?1:.85));m.rotation.y=-turn;landscape.actors.add(m);return true
 }
+// A dying figure fades, and a see-through figure needs its own graphics program. It is prepared in the background when
+// the figure is first shown, so the first kill does not stop the game for a second while it compiles.
+const rehearsed=new WeakSet();
+function rehearse(m){
+ const mat=m.material;if(rehearsed.has(mat)||mat.transparent)return;rehearsed.add(mat);
+ mat.transparent=true;
+ try{stage.renderer.compile(m,landscape.camera,landscape.scene)}catch(e){console.warn('No early fade program',e)}
+ mat.transparent=false;mat.needsUpdate=true
+}
 function placeWorldActor(root,x,y,h,look,alpha,lift=0){
  const unit=h/1.74;
  root.position.set(x,1+lift/.8,y*DEPTH);
  root.scale.set(unit*(look.build==='Lean'?.93:look.build==='Heavy'?1.1:1),unit*1.09,unit);
  root.traverse(m=>{
   if(m.isMesh&&m.material){
-   const fade=alpha<.999;
+   const fade=alpha<.999;rehearse(m);
    if(m.material.transparent!==fade){m.material.transparent=fade;m.material.needsUpdate=true}
    m.material.opacity=alpha;
    if(m.material.u)m.material.alphaTest=m.material.u.cut*alpha // keep cut cloth edges while a figure fades
@@ -2729,15 +2738,15 @@ function placeWorldActor(root,x,y,h,look,alpha,lift=0){
  landscape.actors.add(root)
 }
 let landFloor=null;
-function releaseLand(){
- if(!landscape)return;
- const {scene,actors}=landscape;
+function releaseLand(old=landscape){
+ if(!old)return;
+ const {scene,actors}=old;
  actors.clear();
  scene.traverse(m=>{
   if(m.material?.map!==landFloor?.tex)m.material?.map?.dispose();
   m.geometry?.dispose();m.material?.dispose();if(m.isInstancedMesh)m.dispose()
  });
- landscape=null
+ if(old===landscape)landscape=null
 }
 function buildLand(key){
  const {T}=stage,town=S.zone==='refuge',crypt=S.act===2,w=WORLD.w,h=WORLD.h;
@@ -3021,7 +3030,9 @@ function beginLand(){
  if(!worldEnabled||phase3D!=='ready'||!stage?.clone||stage.renderer.getContext().isContextLost())return false;
  const key=[S.zone,S.act===2,S.gateOpen,S.fontsLeft,S.act===2&&S.phase==='done',BEACONS.map(b=>+b.lit).join('')].join('/');
  try{
-  if(landscape?.key!==key){releaseLand();landscape=buildLand(key)}
+  if(landscape?.key!==key){ // the old scenery stays until the new one is drawn, so its compiled materials are used again
+   const old=landscape;landscape=buildLand(key);releaseLand(outgoing);outgoing=old
+  }
   tickLand();warmFoes();
   landscape.actors.clear();landscape.small.count=0;if(stage.marks)stage.marks.used=0;
   const {camera,focus}=landscape;
@@ -3037,6 +3048,7 @@ function endLand(){
  try{
   if(renderer.domElement.width!==W||renderer.domElement.height!==H)renderer.setSize(W,H,false);
   renderer.render(landscape.scene,landscape.camera);
+  if(outgoing){releaseLand(outgoing);outgoing=null}
   ctx.save();ctx.globalCompositeOperation='destination-over';
   ctx.drawImage(renderer.domElement,S.cam.x,S.cam.y,W/zoom,H/zoom);ctx.restore()
  }catch(err){worldEnabled=false;console.warn('Using classic scenery',err)}
@@ -5541,7 +5553,7 @@ Promise.all(loads).then(() => {
   wireMenus();ui('newHero').disabled=false;ui('newHero').textContent='New character';
   updateTitleKeys();
   const box = document.getElementById('classes');
-  box.innerHTML = CLASS_IDS.map(id => { const c = CLASSES[id]; return `<button class="cls" data-id="${id}"><img src="assets/characters/cut/${id}_m.png" onerror="this.onerror=null;this.src='assets/classes/portraits/${id}.png'" alt="" style="object-fit:contain;background:#14161c"><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span><span style="color:#c89b3c">${esc(c.skill.name)} · ${c.hp} HP · ${esc(c.resName)}</span></button>`; }).join('');
+  box.innerHTML = CLASS_IDS.map(id => { const c = CLASSES[id]; return `<button class="cls" data-id="${id}"><img src="assets/classes/sculpt/${id}.webp" onerror="this.onerror=null;this.src='assets/characters/cut/${id}_m.png'" alt="" style="object-fit:contain;background:#14161c"><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span><span style="color:#c89b3c">${esc(c.skill.name)} · ${c.hp} HP · ${esc(c.resName)}</span></button>`; }).join('');
   box.querySelectorAll('.cls').forEach(b => b.onclick = () => openCreator(b.dataset.id));
   requestAnimationFrame(loop);
 });
